@@ -17,7 +17,7 @@ This document defines the minimal Proof of Concept (POC) scope, task division ac
 
 | Task | Scope | Owner | Script / Artifact | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **1** | Oxford Digital Brain Bank exploration, *corpus callosum* sample selection, metadata inspection | Contributor 1 | `src/01_explore.py` | [ ] To Do |
+| **1** | Oxford Digital Brain Bank exploration, *corpus callosum* sample selection, metadata inspection | Contributor 1 | `notebooks/01_explore.ipynb`, `src/explore/` | [x] Done |
 | **2** | MRI and PLI preprocessing, PLI channel selection, coordinate system standardization | Contributor 1 | `src/02_preprocess.py` | [ ] To Do |
 | **3** | PLI subsampling to MRI-compatible resolution (minimum 3 resolution levels) | Contributor 1 | `src/03_subsample.py` | [ ] To Do |
 | **4A** | Baseline Rigid + Affine registration, transform export, `metadata_contract.json` update | Contributor 1 | `src/04_baseline_reg.py` | [ ] To Do |
@@ -75,7 +75,6 @@ Task 4A is complete when all of the following conditions are met:
 ## 6. Git Workflow
 
 * `main` — stable project state (merged via Pull Request after verification).
-* `dev` — shared integration branch.
 * Task 1–4A branches: `feat/task1-explore`, `feat/task2-preprocess`, `feat/task3-subsample`, `feat/task4-poc`.
 * Task 4B–8 branches: `feat/task4-setup`, `feat/task5-deformable`, `feat/task6-validation`, `feat/task7-sensitivity`, `feat/task8-visualization`.
 * **Large files policy:** `data/` and `results/transforms/` are excluded via `.gitignore`. Raw files are downloaded independently using exact paths defined in `data/raw/DATA_SOURCE.md`.
