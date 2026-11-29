@@ -1,0 +1,27 @@
+"""Task 4 baseline registration package (Rigid + Affine in SimpleITK)."""
+
+from .baseline import (
+    load_transform,
+    register_affine,
+    register_rigid,
+    resample_fixed_to_moving,
+    resample_moving_to_fixed,
+    rigid_to_affine_transform,
+    save_transform,
+    get_affine_parameters
+)
+from .contract import update_baseline_registration_contract
+from .qc import plot_metric_history, save_poc_overlay_figure
+
+__all__ = [
+    "load_transform",
+    "plot_metric_history",
+    "register_affine",
+    "register_rigid",
+    "resample_fixed_to_moving",
+    "resample_moving_to_fixed",
+    "rigid_to_affine_transform",
+    "save_poc_overlay_figure",
+    "save_transform",
+    "update_baseline_registration_contract",
+]
