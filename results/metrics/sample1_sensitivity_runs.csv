@@ -1,24 +1,24 @@
 experiment,label,jitter,level,rotation_deg,tx_mm,ty_mm,threads,method,failed,tre_point_claude_mm,tre_all_claude_mm,tre_point_contributor2_mm,tre_all_contributor2_mm,tre_point_mean_mm,dice,assd_mm,final_metric,iterations,stop
 A1_repeatability,multithread_0,-1,low_mri_matched,0.0,0.0,0.0,0,rigid,False,1.393545,1.996261,1.332111,1.335385,1.362828,0.729953,1.291532,-0.455418,108,Step too small after 28 iterations. Current step (6.10352e-05) is less than mini
 A1_repeatability,multithread_0,-1,low_mri_matched,0.0,0.0,0.0,0,affine,False,0.859721,1.710089,0.805657,0.931924,0.832689,0.746902,1.230952,-0.495164,395,Maximum number of iterations (300) exceeded.
-A1_repeatability,multithread_0,-1,low_mri_matched,0.0,0.0,0.0,0,bspline,False,0.838143,1.560972,0.496679,0.731282,0.667411,0.763698,1.147908,-0.63687,40,Convergence checker passed at iteration 17.
-A1_repeatability,multithread_0,-1,low_mri_matched,0.0,0.0,0.0,0,syn,False,1.13609,1.630515,0.993717,0.885366,1.064904,0.808015,0.962831,,70,fixed iteration schedule
+A1_repeatability,multithread_0,-1,low_mri_matched,0.0,0.0,0.0,0,bspline,False,0.721459,1.440293,0.496632,0.747673,0.609046,0.769218,1.098377,-0.660574,48,Convergence checker passed at iteration 23.
+A1_repeatability,multithread_0,-1,low_mri_matched,0.0,0.0,0.0,0,syn,False,1.136582,1.637518,1.006177,0.895556,1.071379,0.805524,0.991955,,70,fixed iteration schedule
 A1_repeatability,multithread_1,-1,low_mri_matched,0.0,0.0,0.0,0,rigid,False,1.393545,1.996261,1.332111,1.335385,1.362828,0.729953,1.291532,-0.455418,108,Step too small after 28 iterations. Current step (6.10352e-05) is less than mini
 A1_repeatability,multithread_1,-1,low_mri_matched,0.0,0.0,0.0,0,affine,False,0.859721,1.710089,0.805657,0.931924,0.832689,0.746902,1.230952,-0.495164,395,Maximum number of iterations (300) exceeded.
-A1_repeatability,multithread_1,-1,low_mri_matched,0.0,0.0,0.0,0,bspline,False,0.87009,1.589438,0.522829,0.729233,0.69646,0.763267,1.119229,-0.649707,55,Convergence checker passed at iteration 25.
-A1_repeatability,multithread_1,-1,low_mri_matched,0.0,0.0,0.0,0,syn,False,1.033857,1.568607,0.913322,0.841798,0.97359,0.809925,0.962308,,70,fixed iteration schedule
+A1_repeatability,multithread_1,-1,low_mri_matched,0.0,0.0,0.0,0,bspline,False,0.847261,1.534259,0.529552,0.763632,0.688406,0.761491,1.137942,-0.656647,50,Convergence checker passed at iteration 24.
+A1_repeatability,multithread_1,-1,low_mri_matched,0.0,0.0,0.0,0,syn,False,1.103216,1.611106,0.957142,0.866823,1.030179,0.806989,0.986658,,70,fixed iteration schedule
 A1_repeatability,multithread_2,-1,low_mri_matched,0.0,0.0,0.0,0,rigid,False,1.393545,1.996261,1.332111,1.335385,1.362828,0.729953,1.291532,-0.455418,108,Step too small after 28 iterations. Current step (6.10352e-05) is less than mini
 A1_repeatability,multithread_2,-1,low_mri_matched,0.0,0.0,0.0,0,affine,False,0.859721,1.710089,0.805657,0.931924,0.832689,0.746902,1.230952,-0.495164,395,Maximum number of iterations (300) exceeded.
-A1_repeatability,multithread_2,-1,low_mri_matched,0.0,0.0,0.0,0,bspline,False,0.873845,1.565593,0.549377,0.78269,0.711611,0.764238,1.133466,-0.649094,44,Convergence checker passed at iteration 21.
-A1_repeatability,multithread_2,-1,low_mri_matched,0.0,0.0,0.0,0,syn,False,1.127264,1.632549,0.977893,0.885076,1.052579,0.80978,0.971538,,70,fixed iteration schedule
+A1_repeatability,multithread_2,-1,low_mri_matched,0.0,0.0,0.0,0,bspline,False,0.859445,1.558458,0.527836,0.763081,0.693641,0.764735,1.13316,-0.649573,61,Convergence checker passed at iteration 37.
+A1_repeatability,multithread_2,-1,low_mri_matched,0.0,0.0,0.0,0,syn,False,1.152389,1.652931,1.000601,0.906023,1.076495,0.807898,0.981119,,70,fixed iteration schedule
 A1_repeatability,multithread_3,-1,low_mri_matched,0.0,0.0,0.0,0,rigid,False,1.393545,1.996261,1.332111,1.335385,1.362828,0.729953,1.291532,-0.455418,108,Step too small after 28 iterations. Current step (6.10352e-05) is less than mini
-A1_repeatability,multithread_3,-1,low_mri_matched,0.0,0.0,0.0,0,affine,False,0.859721,1.710089,0.805657,0.931924,0.832689,0.746902,1.230952,-0.495164,395,Maximum number of iterations (300) exceeded.
-A1_repeatability,multithread_3,-1,low_mri_matched,0.0,0.0,0.0,0,bspline,False,0.663197,1.391637,0.530106,0.730149,0.596652,0.776067,1.067371,-0.669418,48,Convergence checker passed at iteration 26.
-A1_repeatability,multithread_3,-1,low_mri_matched,0.0,0.0,0.0,0,syn,False,1.04512,1.595927,0.880791,0.841304,0.962955,0.807281,0.988172,,70,fixed iteration schedule
+A1_repeatability,multithread_3,-1,low_mri_matched,0.0,0.0,0.0,0,affine,False,0.859719,1.710086,0.805655,0.931922,0.832687,0.746902,1.230952,-0.495165,395,Maximum number of iterations (300) exceeded.
+A1_repeatability,multithread_3,-1,low_mri_matched,0.0,0.0,0.0,0,bspline,False,0.746072,1.458053,0.421672,0.660551,0.583872,0.768432,1.11132,-0.653197,55,Convergence checker passed at iteration 24.
+A1_repeatability,multithread_3,-1,low_mri_matched,0.0,0.0,0.0,0,syn,False,0.98964,1.546212,0.861752,0.819426,0.925696,0.809789,0.977576,,70,fixed iteration schedule
 A1_repeatability,multithread_4,-1,low_mri_matched,0.0,0.0,0.0,0,rigid,False,1.393545,1.996261,1.332111,1.335385,1.362828,0.729953,1.291532,-0.455418,108,Step too small after 28 iterations. Current step (6.10352e-05) is less than mini
 A1_repeatability,multithread_4,-1,low_mri_matched,0.0,0.0,0.0,0,affine,False,0.859721,1.710089,0.805657,0.931924,0.832689,0.746902,1.230952,-0.495164,395,Maximum number of iterations (300) exceeded.
-A1_repeatability,multithread_4,-1,low_mri_matched,0.0,0.0,0.0,0,bspline,False,0.723068,1.455049,0.534926,0.722375,0.628997,0.778793,1.048752,-0.653266,41,Convergence checker passed at iteration 16.
-A1_repeatability,multithread_4,-1,low_mri_matched,0.0,0.0,0.0,0,syn,False,1.019324,1.570962,0.873624,0.829603,0.946474,0.809833,0.962923,,70,fixed iteration schedule
+A1_repeatability,multithread_4,-1,low_mri_matched,0.0,0.0,0.0,0,bspline,False,0.873845,1.565593,0.549377,0.78269,0.711611,0.764238,1.133466,-0.649094,44,Convergence checker passed at iteration 21.
+A1_repeatability,multithread_4,-1,low_mri_matched,0.0,0.0,0.0,0,syn,False,1.127264,1.632549,0.977893,0.885076,1.052579,0.80978,0.971538,,70,fixed iteration schedule
 A1_repeatability,single_thread_0,-1,low_mri_matched,0.0,0.0,0.0,1,rigid,False,1.393545,1.996261,1.332111,1.335385,1.362828,0.729953,1.291532,-0.455418,108,Step too small after 28 iterations. Current step (6.10352e-05) is less than mini
 A1_repeatability,single_thread_0,-1,low_mri_matched,0.0,0.0,0.0,1,affine,False,0.859721,1.710089,0.805657,0.931924,0.832689,0.746902,1.230952,-0.495164,395,Maximum number of iterations (300) exceeded.
 A1_repeatability,single_thread_0,-1,low_mri_matched,0.0,0.0,0.0,1,bspline,False,0.836959,1.553809,0.646828,0.78053,0.741893,0.776705,1.055088,-0.651255,51,Convergence checker passed at iteration 18.
@@ -465,7 +465,7 @@ C_perturbation,rot+0_tx+0_ty+2,0,low_mri_matched,0.0,0.0,2.0,1,bspline,False,8.0
 C_perturbation,rot+0_tx+0_ty+2,0,low_mri_matched,0.0,0.0,2.0,1,syn,False,7.672418,7.905439,7.569273,7.744295,7.620846,0.018996,3.115286,,70,fixed iteration schedule
 C_perturbation,rot+0_tx+0_ty+2,1,low_mri_matched,0.0,0.0,2.0,1,rigid,False,8.554448,8.724901,8.54238,8.667274,8.548414,0.012552,3.693635,-0.247193,140,Step too small after 40 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot+0_tx+0_ty+2,1,low_mri_matched,0.0,0.0,2.0,1,affine,False,8.321475,8.558118,8.27492,8.394871,8.298197,0.019485,3.658624,-0.266721,214,Step too small after 84 iterations. Current step (6.10352e-05) is less than mini
-C_perturbation,rot+0_tx+0_ty+2,1,low_mri_matched,0.0,0.0,2.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4(000002060AEBE9F0): All sa
+C_perturbation,rot+0_tx+0_ty+2,1,low_mri_matched,0.0,0.0,2.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4: All samples map outside 
 C_perturbation,rot+0_tx+0_ty+2,1,low_mri_matched,0.0,0.0,2.0,1,syn,False,8.191714,8.451801,8.046416,8.168306,8.119065,0.003696,3.59594,,70,fixed iteration schedule
 C_perturbation,rot+0_tx+0_ty+2,2,low_mri_matched,0.0,0.0,2.0,1,rigid,False,7.679506,7.738368,7.672694,7.767886,7.6761,0.045706,3.262107,-0.233138,313,Step too small after 30 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot+0_tx+0_ty+2,2,low_mri_matched,0.0,0.0,2.0,1,affine,False,8.315516,8.457878,8.303116,8.435094,8.309316,0.016155,3.571778,-0.241133,382,Step too small after 82 iterations. Current step (6.10352e-05) is less than mini
@@ -473,11 +473,11 @@ C_perturbation,rot+0_tx+0_ty+2,2,low_mri_matched,0.0,0.0,2.0,1,bspline,False,5.1
 C_perturbation,rot+0_tx+0_ty+2,2,low_mri_matched,0.0,0.0,2.0,1,syn,False,8.078522,8.339443,8.022407,8.244272,8.050464,0.008399,3.419839,,70,fixed iteration schedule
 C_perturbation,rot+0_tx+0_ty+2,3,low_mri_matched,0.0,0.0,2.0,1,rigid,False,9.124225,9.234751,9.12182,9.220415,9.123023,0.004662,3.928059,-0.232718,387,Maximum number of iterations (300) exceeded.
 C_perturbation,rot+0_tx+0_ty+2,3,low_mri_matched,0.0,0.0,2.0,1,affine,False,10.738279,10.871276,10.735119,10.838129,10.736699,0.0,4.670887,-0.202051,419,Step too small after 119 iterations. Current step (6.10352e-05) is less than min
-C_perturbation,rot+0_tx+0_ty+2,3,low_mri_matched,0.0,0.0,2.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4(000002060AEBE710): All sa
+C_perturbation,rot+0_tx+0_ty+2,3,low_mri_matched,0.0,0.0,2.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4: All samples map outside 
 C_perturbation,rot+0_tx+0_ty+2,3,low_mri_matched,0.0,0.0,2.0,1,syn,False,10.118597,10.425728,10.105196,10.362568,10.111897,0.0,4.192292,,70,fixed iteration schedule
 C_perturbation,rot+0_tx+0_ty+2,4,low_mri_matched,0.0,0.0,2.0,1,rigid,False,8.231756,8.450914,8.211424,8.370393,8.22159,0.017882,3.619978,-0.246164,200,Step too small after 65 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot+0_tx+0_ty+2,4,low_mri_matched,0.0,0.0,2.0,1,affine,False,8.797164,8.96802,8.784534,8.939559,8.790849,0.01131,3.822721,-0.231539,366,Step too small after 291 iterations. Current step (6.10352e-05) is less than min
-C_perturbation,rot+0_tx+0_ty+2,4,low_mri_matched,0.0,0.0,2.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4(000002060AEBF570): All sa
+C_perturbation,rot+0_tx+0_ty+2,4,low_mri_matched,0.0,0.0,2.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4: All samples map outside 
 C_perturbation,rot+0_tx+0_ty+2,4,low_mri_matched,0.0,0.0,2.0,1,syn,False,8.445338,8.786834,8.430983,8.737409,8.438161,0.007273,3.528416,,70,fixed iteration schedule
 C_perturbation,rot+0_tx+0_ty-2,0,low_mri_matched,0.0,0.0,-2.0,1,rigid,False,1.487244,1.893444,1.459429,1.357707,1.473337,0.729226,1.300752,-0.458582,302,Step too small after 38 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot+0_tx+0_ty-2,0,low_mri_matched,0.0,0.0,-2.0,1,affine,False,1.612233,1.92708,1.60566,1.506819,1.608946,0.710535,1.401891,-0.453879,374,Step too small after 74 iterations. Current step (6.10352e-05) is less than mini
@@ -525,7 +525,7 @@ C_perturbation,rot+0_tx-4_ty+0,0,low_mri_matched,0.0,-4.0,0.0,1,bspline,False,8.
 C_perturbation,rot+0_tx-4_ty+0,0,low_mri_matched,0.0,-4.0,0.0,1,syn,False,8.560593,7.997566,8.643698,8.572245,8.602146,0.381442,1.935757,,70,fixed iteration schedule
 C_perturbation,rot+0_tx-4_ty+0,1,low_mri_matched,0.0,-4.0,0.0,1,rigid,False,8.554317,7.858344,8.63968,8.460175,8.596998,0.364456,1.870738,-0.224965,213,Step too small after 46 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot+0_tx-4_ty+0,1,low_mri_matched,0.0,-4.0,0.0,1,affine,False,9.013777,8.296918,9.101861,8.919016,9.057819,0.366076,1.912235,-0.236473,382,Step too small after 82 iterations. Current step (6.10352e-05) is less than mini
-C_perturbation,rot+0_tx-4_ty+0,1,low_mri_matched,0.0,-4.0,0.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4(000002060AEC03D0): All sa
+C_perturbation,rot+0_tx-4_ty+0,1,low_mri_matched,0.0,-4.0,0.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4: All samples map outside 
 C_perturbation,rot+0_tx-4_ty+0,1,low_mri_matched,0.0,-4.0,0.0,1,syn,False,8.808463,8.259717,8.859785,8.818286,8.834124,0.35468,2.132544,,70,fixed iteration schedule
 C_perturbation,rot+0_tx-4_ty+0,2,low_mri_matched,0.0,-4.0,0.0,1,rigid,False,8.555261,7.859122,8.640602,8.461045,8.597931,0.364433,1.871291,-0.225004,202,Step too small after 34 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot+0_tx-4_ty+0,2,low_mri_matched,0.0,-4.0,0.0,1,affine,False,8.479432,7.751839,8.568314,8.377823,8.523873,0.373455,2.003245,-0.240258,343,Step too small after 43 iterations. Current step (6.10352e-05) is less than mini
@@ -533,7 +533,7 @@ C_perturbation,rot+0_tx-4_ty+0,2,low_mri_matched,0.0,-4.0,0.0,1,bspline,False,8.
 C_perturbation,rot+0_tx-4_ty+0,2,low_mri_matched,0.0,-4.0,0.0,1,syn,False,8.612092,7.941419,8.72236,8.545102,8.667226,0.426415,1.724995,,70,fixed iteration schedule
 C_perturbation,rot+0_tx-4_ty+0,3,low_mri_matched,0.0,-4.0,0.0,1,rigid,False,8.793179,8.121298,8.874713,8.706913,8.833946,0.348843,1.949233,-0.226914,176,Step too small after 23 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot+0_tx-4_ty+0,3,low_mri_matched,0.0,-4.0,0.0,1,affine,False,8.632065,7.909651,8.718434,8.528906,8.67525,0.371383,1.893867,-0.241909,112,Step too small after 29 iterations. Current step (6.10352e-05) is less than mini
-C_perturbation,rot+0_tx-4_ty+0,3,low_mri_matched,0.0,-4.0,0.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4(000002060AEBD5D0): All sa
+C_perturbation,rot+0_tx-4_ty+0,3,low_mri_matched,0.0,-4.0,0.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4: All samples map outside 
 C_perturbation,rot+0_tx-4_ty+0,3,low_mri_matched,0.0,-4.0,0.0,1,syn,False,8.991899,8.298629,9.077997,8.892843,9.034948,0.402546,1.91207,,70,fixed iteration schedule
 C_perturbation,rot+0_tx-4_ty+0,4,low_mri_matched,0.0,-4.0,0.0,1,rigid,False,8.456076,7.760903,8.541778,8.362029,8.498927,0.366697,1.851459,-0.226192,369,Step too small after 90 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot+0_tx-4_ty+0,4,low_mri_matched,0.0,-4.0,0.0,1,affine,False,8.936351,8.257856,9.014246,8.842975,8.975299,0.338344,2.029016,-0.221413,488,Maximum number of iterations (300) exceeded.
@@ -545,7 +545,7 @@ C_perturbation,rot+0_tx+0_ty+4,0,low_mri_matched,0.0,0.0,4.0,1,bspline,False,7.4
 C_perturbation,rot+0_tx+0_ty+4,0,low_mri_matched,0.0,0.0,4.0,1,syn,False,7.875837,8.331338,7.889544,8.175198,7.88269,0.002161,3.343838,,70,fixed iteration schedule
 C_perturbation,rot+0_tx+0_ty+4,1,low_mri_matched,0.0,0.0,4.0,1,rigid,False,8.646092,8.830887,8.63385,8.75613,8.639971,0.010743,3.721247,-0.245858,395,Maximum number of iterations (300) exceeded.
 C_perturbation,rot+0_tx+0_ty+4,1,low_mri_matched,0.0,0.0,4.0,1,affine,False,8.298894,8.614007,8.286504,8.461247,8.292699,0.021571,3.57281,-0.246827,199,Step too small after 83 iterations. Current step (6.10352e-05) is less than mini
-C_perturbation,rot+0_tx+0_ty+4,1,low_mri_matched,0.0,0.0,4.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4(000002060AEBD2F0): All sa
+C_perturbation,rot+0_tx+0_ty+4,1,low_mri_matched,0.0,0.0,4.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4: All samples map outside 
 C_perturbation,rot+0_tx+0_ty+4,1,low_mri_matched,0.0,0.0,4.0,1,syn,False,7.851319,8.297506,7.794492,8.155186,7.822905,0.006934,3.329936,,70,fixed iteration schedule
 C_perturbation,rot+0_tx+0_ty+4,2,low_mri_matched,0.0,0.0,4.0,1,rigid,False,1.307022,1.781948,1.330632,1.221268,1.318827,0.732248,1.292417,-0.465429,152,Step too small after 27 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot+0_tx+0_ty+4,2,low_mri_matched,0.0,0.0,4.0,1,affine,False,1.4298,2.129088,1.298483,1.314572,1.364141,0.741724,1.204962,-0.450377,277,Step too small after 236 iterations. Current step (6.10352e-05) is less than min
@@ -557,7 +557,7 @@ C_perturbation,rot+0_tx+0_ty+4,3,low_mri_matched,0.0,0.0,4.0,1,bspline,False,8.2
 C_perturbation,rot+0_tx+0_ty+4,3,low_mri_matched,0.0,0.0,4.0,1,syn,False,7.486169,7.827936,7.403196,7.660509,7.444683,0.017765,3.178786,,70,fixed iteration schedule
 C_perturbation,rot+0_tx+0_ty+4,4,low_mri_matched,0.0,0.0,4.0,1,rigid,False,7.84852,8.035233,7.830678,7.967895,7.839599,0.027174,3.356341,-0.235159,169,Step too small after 55 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot+0_tx+0_ty+4,4,low_mri_matched,0.0,0.0,4.0,1,affine,False,7.987754,8.101841,7.968178,8.100987,7.977966,0.021041,3.428692,-0.230509,210,Step too small after 39 iterations. Current step (6.10352e-05) is less than mini
-C_perturbation,rot+0_tx+0_ty+4,4,low_mri_matched,0.0,0.0,4.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4(000002060AEBECD0): All sa
+C_perturbation,rot+0_tx+0_ty+4,4,low_mri_matched,0.0,0.0,4.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4: All samples map outside 
 C_perturbation,rot+0_tx+0_ty+4,4,low_mri_matched,0.0,0.0,4.0,1,syn,False,7.773953,7.947168,7.695731,7.874542,7.734842,0.005003,3.278067,,70,fixed iteration schedule
 C_perturbation,rot+0_tx+0_ty-4,0,low_mri_matched,0.0,0.0,-4.0,1,rigid,False,1.44838,1.847584,1.452763,1.313318,1.450572,0.734027,1.273582,-0.467887,185,Step too small after 57 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot+0_tx+0_ty-4,0,low_mri_matched,0.0,0.0,-4.0,1,affine,False,1.509458,1.857447,1.521513,1.384393,1.515485,0.726351,1.317945,-0.471756,113,Step too small after 71 iterations. Current step (6.10352e-05) is less than mini
@@ -621,7 +621,7 @@ C_perturbation,rot+10_tx+2_ty-2,4,low_mri_matched,10.0,2.0,-2.0,1,bspline,False,
 C_perturbation,rot+10_tx+2_ty-2,4,low_mri_matched,10.0,2.0,-2.0,1,syn,False,1.149029,1.857883,1.212037,1.192466,1.180533,0.827265,0.96995,,70,fixed iteration schedule
 C_perturbation,rot-10_tx-2_ty+2,0,low_mri_matched,-10.0,-2.0,2.0,1,rigid,False,9.647397,9.842784,9.64069,9.730292,9.644043,0.000701,3.903015,-0.23119,480,Step too small after 86 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot-10_tx-2_ty+2,0,low_mri_matched,-10.0,-2.0,2.0,1,affine,False,10.290102,10.447956,10.291426,10.369769,10.290764,0.0,4.197233,-0.215176,421,Maximum number of iterations (300) exceeded.
-C_perturbation,rot-10_tx-2_ty+2,0,low_mri_matched,-10.0,-2.0,2.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4(000002060AEBE430): All sa
+C_perturbation,rot-10_tx-2_ty+2,0,low_mri_matched,-10.0,-2.0,2.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4: All samples map outside 
 C_perturbation,rot-10_tx-2_ty+2,0,low_mri_matched,-10.0,-2.0,2.0,1,syn,False,9.979995,10.239516,9.988645,10.14113,9.98432,0.002224,3.952521,,70,fixed iteration schedule
 C_perturbation,rot-10_tx-2_ty+2,1,low_mri_matched,-10.0,-2.0,2.0,1,rigid,False,2.560766,2.483707,2.470459,2.466605,2.515613,0.635167,1.690896,-0.343234,272,Step too small after 23 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot-10_tx-2_ty+2,1,low_mri_matched,-10.0,-2.0,2.0,1,affine,False,1.795609,2.207564,1.782036,1.670542,1.788822,0.734119,1.241841,-0.464283,222,Step too small after 97 iterations. Current step (6.10352e-05) is less than mini
@@ -641,7 +641,7 @@ C_perturbation,rot-10_tx-2_ty+2,4,low_mri_matched,-10.0,-2.0,2.0,1,bspline,False
 C_perturbation,rot-10_tx-2_ty+2,4,low_mri_matched,-10.0,-2.0,2.0,1,syn,False,1.171285,1.771772,1.085178,1.10661,1.128231,0.788725,1.104067,,70,fixed iteration schedule
 C_perturbation,rot+15_tx+3_ty+3,0,low_mri_matched,15.0,3.0,3.0,1,rigid,False,8.596588,8.842584,8.566232,8.778431,8.58141,0.015139,3.818313,-0.224397,215,Step too small after 63 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot+15_tx+3_ty+3,0,low_mri_matched,15.0,3.0,3.0,1,affine,False,6.922665,7.311037,6.86832,7.129919,6.895492,0.059502,3.137473,-0.217179,71,Step too small after 20 iterations. Current step (6.10352e-05) is less than mini
-C_perturbation,rot+15_tx+3_ty+3,0,low_mri_matched,15.0,3.0,3.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4(000002060AEBD2F0): All sa
+C_perturbation,rot+15_tx+3_ty+3,0,low_mri_matched,15.0,3.0,3.0,1,bspline,True,,,,,,,,,0,FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4: All samples map outside 
 C_perturbation,rot+15_tx+3_ty+3,0,low_mri_matched,15.0,3.0,3.0,1,syn,False,6.560066,7.238587,6.439828,7.027559,6.499947,0.008343,3.005705,,70,fixed iteration schedule
 C_perturbation,rot+15_tx+3_ty+3,1,low_mri_matched,15.0,3.0,3.0,1,rigid,False,6.840628,7.567269,6.767888,7.133983,6.804258,0.210065,2.978549,-0.209927,401,Step too small after 59 iterations. Current step (6.10352e-05) is less than mini
 C_perturbation,rot+15_tx+3_ty+3,1,low_mri_matched,15.0,3.0,3.0,1,affine,False,6.744339,7.405885,6.667205,7.010204,6.705772,0.151075,3.075884,-0.221711,419,Step too small after 184 iterations. Current step (6.10352e-05) is less than min

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import math
 import os
+import re
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -212,7 +213,8 @@ def run_experiment(ctx: EvaluationContext, cfg: ExperimentConfig) -> pd.DataFram
             return {"transform": tx, "final_metric": history[-1] if history else float("nan"), "iterations": len(history),
                     "stop": _short_stop(stop), "runtime_s": time.perf_counter() - t0, "failed": False}
         except RuntimeError as exc:
-            msg = str(exc).strip().splitlines()[-1][:80]
+            # drop ITK object addresses such as '(000002060AEBE9F0)' so failure messages are reproducible
+            msg = re.sub(r"\((?:0x)?[0-9A-Fa-f]{8,}\)", "", str(exc).strip().splitlines()[-1])[:80]
             return {"transform": None, "final_metric": float("nan"), "iterations": 0, "stop": f"FAILED: {msg}",
                     "runtime_s": time.perf_counter() - t0, "failed": True}
 
