@@ -1,5 +1,10 @@
-"""Task 8 visualization package: comparison panels (side by side, overlay, checkerboard, contours) and figures."""
+"""Task 8 visualization package: comparison panels (side by side, overlay, checkerboard, contours), figures, failure analysis."""
 
+from .failures import (
+    save_case_overlays,
+    save_landmark_error_figure,
+    save_syn_texture_figure,
+)
 from .figures import (
     CONTOUR_STYLE,
     DEFAULT_CONTOUR_LEVELS,
@@ -50,8 +55,11 @@ __all__ = [
     "mri_isocontours_mm",
     "normalize",
     "overlay_rgb",
+    "save_case_overlays",
     "save_fullres_contour_figure",
+    "save_landmark_error_figure",
     "save_method_comparison",
+    "save_syn_texture_figure",
     "save_zoom_comparison",
     "structure_edges",
 ]
