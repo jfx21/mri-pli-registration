@@ -58,9 +58,21 @@ _INITIALIZERS = {
     "GEOMETRY": sitk.CenteredTransformInitializerFilter.GEOMETRY,
     "MOMENTS": sitk.CenteredTransformInitializerFilter.MOMENTS,
 }
+# Similarity metrics available to every SimpleITK stage (default: MattesMutualInformation). The two MI variants are
+# cross-modal; Correlation assumes a linear intensity relation (mono-modal reference); ANTSNeighborhoodCorrelation is
+# a local correlation (radius ANTS_NEIGHBORHOOD_RADIUS voxels) that tolerates slowly varying intensity relations.
+SIMILARITY_METRICS = (
+    "MattesMutualInformation",
+    "JointHistogramMutualInformation",
+    "Correlation",
+    "ANTSNeighborhoodCorrelation",
+)
+ANTS_NEIGHBORHOOD_RADIUS = 2
+JOINT_HISTOGRAM_SMOOTHING_VARIANCE = 1.5
+
 # Recorded for provenance; the baseline implements only these choices.
 _FIXED_CHOICES = {
-    "metric": {"MattesMutualInformation"},
+    "metric": set(SIMILARITY_METRICS),
     "optimizer": {"RegularStepGradientDescent"},
     "optimizer_scales": {"PhysicalShift"},
 }
@@ -112,13 +124,31 @@ def resolve_baseline_parameters(overrides: dict[str, Any] | None = None) -> dict
     return params
 
 
+def set_similarity_metric(reg: sitk.ImageRegistrationMethod, cfg: dict[str, Any]) -> None:
+    """Set the stage's similarity metric (``cfg["metric"]``; histogram bins apply to the MI metrics only)."""
+    metric = cfg["metric"]
+    if metric == "MattesMutualInformation":
+        reg.SetMetricAsMattesMutualInformation(numberOfHistogramBins=int(cfg["number_of_histogram_bins"]))
+    elif metric == "JointHistogramMutualInformation":
+        reg.SetMetricAsJointHistogramMutualInformation(
+            numberOfHistogramBins=int(cfg["number_of_histogram_bins"]),
+            varianceForJointPDFSmoothing=JOINT_HISTOGRAM_SMOOTHING_VARIANCE,
+        )
+    elif metric == "Correlation":
+        reg.SetMetricAsCorrelation()
+    elif metric == "ANTSNeighborhoodCorrelation":
+        reg.SetMetricAsANTSNeighborhoodCorrelation(radius=ANTS_NEIGHBORHOOD_RADIUS)
+    else:
+        raise ValueError(f"metric must be one of {list(SIMILARITY_METRICS)}.")
+
+
 def _configure_base_registration(
     cfg: dict[str, Any],
     fixed_mask: sitk.Image | None = None,
 ) -> tuple[sitk.ImageRegistrationMethod, list[float]]:
     """Build a multi-resolution Mattes MI registration method from one stage config, plus a metric history list."""
     reg = sitk.ImageRegistrationMethod()
-    reg.SetMetricAsMattesMutualInformation(numberOfHistogramBins=int(cfg["number_of_histogram_bins"]))
+    set_similarity_metric(reg, cfg)
     reg.SetMetricSamplingStrategy(_SAMPLING_STRATEGIES[cfg["sampling_strategy"]])
     if cfg["sampling_strategy"] != "NONE":
         reg.SetMetricSamplingPercentage(float(cfg["sampling_percentage"]), int(cfg["sampling_seed"]))

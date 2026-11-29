@@ -9,6 +9,7 @@ from .audit import (
 )
 from .baseline import (
     DEFAULT_BASELINE_PARAMETERS,
+    SIMILARITY_METRICS,
     extract_affine_2d,
     extract_euler_2d,
     get_affine_parameters,
@@ -60,6 +61,7 @@ from .qc import (
 __all__ = [
     "DEFAULT_BASELINE_PARAMETERS",
     "DEFAULT_DEFORMABLE_PARAMETERS",
+    "SIMILARITY_METRICS",
     "audit_contract_images",
     "audit_fullres_mapping",
     "audit_to_frame",
