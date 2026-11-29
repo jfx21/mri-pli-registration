@@ -1,6 +1,6 @@
 """Task 6 validation package: landmark protocol and I/O, target registration error, overlap metrics, figures, contract update; Task 7 sensitivity runner."""
 
-from .contract import update_sensitivity_contract, update_validation_contract
+from .contract import update_sensitivity_contract, update_similarity_metric_contract, update_validation_contract
 from .experiments import (
     RECOMMENDED_BASELINE_OVERRIDES,
     RECOMMENDED_DEFORMABLE_OVERRIDES,
@@ -12,10 +12,13 @@ from .experiments import (
     noise_band,
     perturbation_configs,
     perturbation_summary,
+    SIMPLEITK_METRIC_SETTINGS,
+    SYN_METRIC_SETTINGS,
     ranking_table,
     recommended_configs,
     resolution_configs,
     setting_summary,
+    similarity_metric_configs,
     with_jitter,
     repeatability_configs,
     repeatability_summary,
@@ -48,6 +51,7 @@ from .qc import (
     save_noise_band_figure,
     save_overlap_figure,
     save_perturbation_figure,
+    save_setting_runs_figure,
     save_tre_figure,
 )
 from .sensitivity import (
@@ -81,6 +85,8 @@ __all__ = [
     "RELIABILITY_POINT",
     "SCORE_COLUMNS",
     "SECONDARY_RATER",
+    "SIMPLEITK_METRIC_SETTINGS",
+    "SYN_METRIC_SETTINGS",
     "affine_iteration_configs",
     "build_context",
     "compare_overlap",
@@ -116,13 +122,16 @@ __all__ = [
     "save_noise_band_figure",
     "save_overlap_figure",
     "save_perturbation_figure",
+    "save_setting_runs_figure",
     "save_tre_figure",
     "segment_bright_structure",
     "setting_summary",
+    "similarity_metric_configs",
     "summarize_tre",
     "surface_distances",
     "thread_limit",
     "update_sensitivity_contract",
+    "update_similarity_metric_contract",
     "update_validation_contract",
     "with_jitter",
 ]
