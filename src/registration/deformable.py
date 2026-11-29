@@ -30,7 +30,7 @@ from .baseline import _INTERPOLATORS, _SAMPLING_STRATEGIES, _merge_checked
 # Deformable registration parameters
 # ---------------------------------------------------------------------------
 # Single source of truth for the Task 5 deformable hyperparameters, merged with overrides from
-# ``validation_and_deformable.parameters`` in metadata_contract.json by ``resolve_deformable_parameters``.
+# ``deformable_registration.parameters`` in metadata_contract.json by ``resolve_deformable_parameters``.
 
 DEFAULT_DEFORMABLE_PARAMETERS: dict[str, Any] = {
     "use_fixed_mask": True,
@@ -303,18 +303,18 @@ def transform_to_displacement(transform: sitk.Transform, reference: sitk.Image) 
     )
 
 
-def deformation_statistics(
+def deformation_maps(
     deformable: sitk.Transform,
     reference: sitk.Image,
     linear: sitk.Transform | None = None,
-    mask: sitk.Image | None = None,
-) -> dict[str, float]:
-    """Topology / magnitude summary of a deformable transform on the fixed grid.
+) -> dict[str, np.ndarray]:
+    """Per-pixel maps (``[y, x]`` arrays) of a deformable transform on the ``reference`` grid.
 
-    If ``linear`` is given, the residual (non-linear) displacement is ``deformable(x) - linear(x)``, i.e. how
-    far the deformable result moves each point beyond the Affine baseline. Jacobian determinants are of the
-    full mapping; their ratio to ``det(linear)`` isolates the local area change of the non-linear part.
-    A determinant ``<= 0`` means folding (topology violation).
+    * ``residual_displacement`` - ``deformable(x) - linear(x)`` in mm (``[y, x, 2]``); how far the deformable result
+      moves each point beyond the linear baseline (full displacement when ``linear`` is None)
+    * ``residual_magnitude_mm`` - its Euclidean norm
+    * ``jacobian`` - Jacobian determinant of the full mapping (``<= 0`` means folding)
+    * ``jacobian_relative`` - ``jacobian / det(linear)``: local area change of the non-linear part only
     """
     field = transform_to_displacement(deformable, reference)
     jac = sitk.GetArrayFromImage(sitk.DisplacementFieldJacobianDeterminant(field))
@@ -326,9 +326,26 @@ def deformation_statistics(
         disp = disp - sitk.GetArrayFromImage(lin_field)
         linear_det = float(np.median(sitk.GetArrayFromImage(sitk.DisplacementFieldJacobianDeterminant(lin_field))))
 
+    return {
+        "residual_displacement": disp,
+        "residual_magnitude_mm": np.linalg.norm(disp, axis=-1),
+        "jacobian": jac,
+        "jacobian_relative": jac / linear_det,
+    }
+
+
+def deformation_statistics(
+    deformable: sitk.Transform,
+    reference: sitk.Image,
+    linear: sitk.Transform | None = None,
+    mask: sitk.Image | None = None,
+) -> dict[str, float]:
+    """Topology / magnitude summary of ``deformation_maps`` inside ``mask`` (whole grid when None)."""
+    maps = deformation_maps(deformable, reference, linear)
+    jac = maps["jacobian"]
     keep = np.ones(jac.shape, dtype=bool) if mask is None else sitk.GetArrayFromImage(mask) > 0
-    jac_rel = jac[keep] / linear_det
-    mag = np.linalg.norm(disp[keep], axis=-1)
+    jac_rel = maps["jacobian_relative"][keep]
+    mag = maps["residual_magnitude_mm"][keep]
     return {
         "jacobian_min": float(jac_rel.min()),
         "jacobian_max": float(jac_rel.max()),
@@ -337,3 +354,20 @@ def deformation_statistics(
         "residual_displacement_mean_mm": float(mag.mean()),
         "residual_displacement_max_mm": float(mag.max()),
     }
+
+
+def save_displacement_field(field: sitk.Image, output_path: Path) -> Path:
+    """Save a SyN displacement field (vector float64, mm) as ``.nii.gz`` (ANTs-compatible warp)."""
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    sitk.WriteImage(sitk.Cast(field, sitk.sitkVectorFloat64), str(output_path))
+    return output_path
+
+
+def load_syn_transform(initial_transform_path: Path, warp_path: Path) -> sitk.CompositeTransform:
+    """Rebuild the SyN composite (warp applied first, then the Affine ``.tfm``) from saved files."""
+    composite = sitk.CompositeTransform(2)
+    composite.AddTransform(sitk.ReadTransform(str(initial_transform_path)))
+    field = sitk.ReadImage(str(warp_path), sitk.sitkVectorFloat64)
+    composite.AddTransform(sitk.DisplacementFieldTransform(field))
+    return composite

@@ -21,15 +21,22 @@ from .baseline import (
     rigid_to_affine_transform,
     save_transform,
 )
-from .contract import update_baseline_registration_contract, update_physical_audit_contract
+from .contract import (
+    update_baseline_registration_contract,
+    update_deformable_registration_contract,
+    update_physical_audit_contract,
+)
 from .deformable import (
     DEFAULT_DEFORMABLE_PARAMETERS,
     bspline_mesh_size,
+    deformation_maps,
     deformation_statistics,
     fixed_space_grid,
+    load_syn_transform,
     register_bspline,
     register_syn,
     resolve_deformable_parameters,
+    save_displacement_field,
     sitk_to_ants,
     transform_to_displacement,
     warp_to_fixed_space,
@@ -42,7 +49,12 @@ from .metrics import (
     normalized_cross_correlation,
     normalized_mutual_information,
 )
-from .qc import plot_metric_history, save_poc_overlay_figure
+from .qc import (
+    plot_metric_history,
+    save_deformable_overlay_figure,
+    save_deformation_field_figure,
+    save_poc_overlay_figure,
+)
 
 __all__ = [
     "DEFAULT_BASELINE_PARAMETERS",
@@ -53,12 +65,14 @@ __all__ = [
     "audit_transform",
     "bspline_mesh_size",
     "compare_alignments",
+    "deformation_maps",
     "deformation_statistics",
     "evaluate_alignment",
     "extract_affine_2d",
     "extract_euler_2d",
     "fixed_space_grid",
     "get_affine_parameters",
+    "load_syn_transform",
     "load_transform",
     "mattes_mutual_information",
     "mutual_information",
@@ -75,11 +89,15 @@ __all__ = [
     "resolve_deformable_parameters",
     "rigid_to_affine_transform",
     "save_audit_table",
+    "save_deformable_overlay_figure",
+    "save_deformation_field_figure",
+    "save_displacement_field",
     "save_poc_overlay_figure",
     "save_transform",
     "sitk_to_ants",
     "transform_to_displacement",
     "update_baseline_registration_contract",
+    "update_deformable_registration_contract",
     "update_physical_audit_contract",
     "warp_to_fixed_space",
 ]
