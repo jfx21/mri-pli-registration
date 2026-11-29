@@ -46,25 +46,89 @@
     "pli_secondary_fullres_processed_path": "data/processed/sample1_pli_transmittance_full.nii.gz"
   },
   "subsampling": {
-    "default_poc_level": "",
+    "default_poc_level": "low_mri_matched",
+    "anti_aliased": true,
     "levels": [
       {
         "name": "low_mri_matched",
-        "scale_factor": null,
-        "spacing_mm": [],
-        "path": ""
+        "scale_factor": 100,
+        "spacing_mm": [
+          0.4,
+          0.4
+        ],
+        "dimensions": [
+          105,
+          63
+        ],
+        "path": "data/subsampled/sample1_pli_retardance_scale_100x.nii.gz"
       },
       {
         "name": "medium",
-        "scale_factor": null,
-        "spacing_mm": [],
-        "path": ""
+        "scale_factor": 50,
+        "spacing_mm": [
+          0.2,
+          0.2
+        ],
+        "dimensions": [
+          210,
+          126
+        ],
+        "path": "data/subsampled/sample1_pli_retardance_scale_50x.nii.gz"
       },
       {
         "name": "high",
-        "scale_factor": null,
-        "spacing_mm": [],
-        "path": ""
+        "scale_factor": 25,
+        "spacing_mm": [
+          0.1,
+          0.1
+        ],
+        "dimensions": [
+          420,
+          252
+        ],
+        "path": "data/subsampled/sample1_pli_retardance_scale_25x.nii.gz"
+      }
+    ],
+    "secondary_channel": "transmittance",
+    "secondary_levels": [
+      {
+        "name": "low_mri_matched",
+        "scale_factor": 100,
+        "spacing_mm": [
+          0.4,
+          0.4
+        ],
+        "dimensions": [
+          105,
+          63
+        ],
+        "path": "data/subsampled/sample1_pli_transmittance_scale_100x.nii.gz"
+      },
+      {
+        "name": "medium",
+        "scale_factor": 50,
+        "spacing_mm": [
+          0.2,
+          0.2
+        ],
+        "dimensions": [
+          210,
+          126
+        ],
+        "path": "data/subsampled/sample1_pli_transmittance_scale_50x.nii.gz"
+      },
+      {
+        "name": "high",
+        "scale_factor": 25,
+        "spacing_mm": [
+          0.1,
+          0.1
+        ],
+        "dimensions": [
+          420,
+          252
+        ],
+        "path": "data/subsampled/sample1_pli_transmittance_scale_25x.nii.gz"
       }
     ]
   },
