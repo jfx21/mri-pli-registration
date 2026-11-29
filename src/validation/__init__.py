@@ -1,4 +1,4 @@
-"""Task 6 validation package: landmark protocol and I/O, target registration error, overlap metrics, figures, contract update."""
+"""Task 6 validation package: landmark protocol and I/O, target registration error, overlap metrics, figures, contract update; Task 7 sensitivity runner."""
 
 from .contract import update_validation_contract
 from .landmarks import (
@@ -24,16 +24,32 @@ from .overlap import (
     surface_distances,
 )
 from .qc import save_landmark_figure, save_overlap_figure, save_tre_figure
+from .sensitivity import (
+    METHODS,
+    EvaluationContext,
+    ExperimentConfig,
+    Perturbation,
+    build_context,
+    perturb_moving,
+    run_experiment,
+    run_experiments,
+    thread_limit,
+)
 from .tre import compare_tre, landmark_tre, summarize_tre
 
 __all__ = [
+    "EvaluationContext",
+    "ExperimentConfig",
     "LANDMARK_COLUMNS",
     "LANDMARK_PROTOCOL",
     "LandmarkSpec",
+    "METHODS",
     "PRIMARY_RATER",
+    "Perturbation",
     "RELIABILITY_EDGE",
     "RELIABILITY_POINT",
     "SECONDARY_RATER",
+    "build_context",
     "compare_overlap",
     "compare_tre",
     "dice",
@@ -43,13 +59,17 @@ __all__ = [
     "map_mask",
     "overlap_metrics",
     "paired_landmarks",
+    "perturb_moving",
     "protocol_frame",
     "read_landmark_file",
+    "run_experiment",
+    "run_experiments",
     "save_landmark_figure",
     "save_overlap_figure",
     "save_tre_figure",
     "segment_bright_structure",
     "summarize_tre",
     "surface_distances",
+    "thread_limit",
     "update_validation_contract",
 ]
