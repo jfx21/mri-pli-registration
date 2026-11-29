@@ -27,10 +27,23 @@
     ]
   },
   "preprocessing": {
-    "mri_processed_path": "",
-    "pli_fullres_processed_path": "",
-    "mri_slice_index": null,
-    "coordinate_system": "LPS"
+    "mri_processed_path": "data/processed/sample1_mri.nii.gz",
+    "pli_fullres_processed_path": "data/processed/sample1_pli_retardance_full.nii.gz",
+    "mri_slice_index": 5,
+    "coordinate_system": "LPS_2D_centered",
+    "mri_slice_axis": 2,
+    "mri_rot90_k": 1,
+    "mri_processed_spacing_mm": [
+      0.4000000059604645,
+      0.4000000059604645
+    ],
+    "pli_fullres_spacing_mm": [
+      0.004,
+      0.004
+    ],
+    "mri_mask_processed_path": "data/processed/sample1_mri_mask.nii.gz",
+    "mri_secondary_processed_path": "data/processed/sample1_mri_fa.nii.gz",
+    "pli_secondary_fullres_processed_path": "data/processed/sample1_pli_transmittance_full.nii.gz"
   },
   "subsampling": {
     "default_poc_level": "",
