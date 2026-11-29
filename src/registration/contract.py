@@ -42,3 +42,25 @@ def update_baseline_registration_contract(
         json.dump(contract, f, indent=2, ensure_ascii=False)
 
     return contract
+
+
+def update_physical_audit_contract(
+    contract_path: Path,
+    repo_root: Path,
+    audit_table_path: Path,
+    passed: bool,
+    n_checks: int,
+) -> dict[str, Any]:
+    """Record the Task 4B physical-space audit result in the baseline_registration block."""
+    contract_path = Path(contract_path).resolve()
+    contract = load_contract(contract_path)
+
+    baseline = contract.setdefault("baseline_registration", {})
+    baseline["physical_audit_path"] = to_relative_posix(audit_table_path, repo_root)
+    baseline["physical_audit_passed"] = bool(passed)
+    baseline["physical_audit_n_checks"] = int(n_checks)
+
+    with contract_path.open("w", encoding="utf-8") as f:
+        json.dump(contract, f, indent=2, ensure_ascii=False)
+
+    return contract

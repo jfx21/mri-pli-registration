@@ -1,0 +1,110 @@
+group,target,check,value,expected,passed
+image_geometry,mri_primary,file_exists,sample1_mri.nii.gz,exists,True
+image_geometry,mri_primary,dimension,2,2,True
+image_geometry,mri_primary,spacing_mm,"[0.4, 0.4]","[0.4, 0.4]",True
+image_geometry,mri_primary,direction_identity,"[1.0, 0.0, 0.0, 1.0]","[1.0, 0.0, 0.0, 1.0]",True
+image_geometry,mri_primary,center_at_origin_mm,"[1e-06, 0.0]",|c| <= 0.001,True
+image_geometry,mri_mask,file_exists,sample1_mri_mask.nii.gz,exists,True
+image_geometry,mri_mask,dimension,2,2,True
+image_geometry,mri_mask,spacing_mm,"[0.4, 0.4]","[0.4, 0.4]",True
+image_geometry,mri_mask,direction_identity,"[1.0, 0.0, 0.0, 1.0]","[1.0, 0.0, 0.0, 1.0]",True
+image_geometry,mri_mask,center_at_origin_mm,"[1e-06, 0.0]",|c| <= 0.001,True
+shared_grid,mri_primary == mri_mask,identical_grid,"size=[128, 96] vs [128, 96]",identical,True
+image_geometry,mri_secondary,file_exists,sample1_mri_s0.nii.gz,exists,True
+image_geometry,mri_secondary,dimension,2,2,True
+image_geometry,mri_secondary,spacing_mm,"[0.4, 0.4]","[0.4, 0.4]",True
+image_geometry,mri_secondary,direction_identity,"[1.0, 0.0, 0.0, 1.0]","[1.0, 0.0, 0.0, 1.0]",True
+image_geometry,mri_secondary,center_at_origin_mm,"[1e-06, 0.0]",|c| <= 0.001,True
+shared_grid,mri_primary == mri_secondary,identical_grid,"size=[128, 96] vs [128, 96]",identical,True
+image_geometry,pli_full_primary,file_exists,sample1_pli_retardance_full.nii.gz,exists,True
+image_geometry,pli_full_primary,dimension,2,2,True
+image_geometry,pli_full_primary,spacing_mm,"[0.004, 0.004]","[0.004, 0.004]",True
+image_geometry,pli_full_primary,size_xy,"[10512, 6311]","[10512, 6311]",True
+image_geometry,pli_full_primary,direction_identity,"[1.0, 0.0, 0.0, 1.0]","[1.0, 0.0, 0.0, 1.0]",True
+image_geometry,pli_full_primary,center_at_origin_mm,"[2e-06, 1e-06]",|c| <= 0.001,True
+image_geometry,pli_full_secondary,file_exists,sample1_pli_transmittance_full.nii.gz,exists,True
+image_geometry,pli_full_secondary,dimension,2,2,True
+image_geometry,pli_full_secondary,spacing_mm,"[0.004, 0.004]","[0.004, 0.004]",True
+image_geometry,pli_full_secondary,size_xy,"[10512, 6311]","[10512, 6311]",True
+image_geometry,pli_full_secondary,direction_identity,"[1.0, 0.0, 0.0, 1.0]","[1.0, 0.0, 0.0, 1.0]",True
+image_geometry,pli_full_secondary,center_at_origin_mm,"[2e-06, 1e-06]",|c| <= 0.001,True
+shared_grid,pli_full_primary == pli_full_secondary,identical_grid,"size=[10512, 6311] vs [10512, 6311]",identical,True
+image_geometry,retardance_100x,file_exists,sample1_pli_retardance_scale_100x.nii.gz,exists,True
+image_geometry,retardance_100x,dimension,2,2,True
+image_geometry,retardance_100x,spacing_mm,"[0.4, 0.4]","[0.4, 0.4]",True
+image_geometry,retardance_100x,size_xy,"[105, 63]","[105, 63]",True
+image_geometry,retardance_100x,direction_identity,"[1.0, 0.0, 0.0, 1.0]","[1.0, 0.0, 0.0, 1.0]",True
+image_geometry,retardance_100x,center_at_origin_mm,"[1e-06, 1e-06]",|c| <= 0.001,True
+image_geometry,retardance_50x,file_exists,sample1_pli_retardance_scale_50x.nii.gz,exists,True
+image_geometry,retardance_50x,dimension,2,2,True
+image_geometry,retardance_50x,spacing_mm,"[0.2, 0.2]","[0.2, 0.2]",True
+image_geometry,retardance_50x,size_xy,"[210, 126]","[210, 126]",True
+image_geometry,retardance_50x,direction_identity,"[1.0, 0.0, 0.0, 1.0]","[1.0, 0.0, 0.0, 1.0]",True
+image_geometry,retardance_50x,center_at_origin_mm,"[1e-06, 0.0]",|c| <= 0.001,True
+image_geometry,retardance_25x,file_exists,sample1_pli_retardance_scale_25x.nii.gz,exists,True
+image_geometry,retardance_25x,dimension,2,2,True
+image_geometry,retardance_25x,spacing_mm,"[0.1, 0.1]","[0.1, 0.1]",True
+image_geometry,retardance_25x,size_xy,"[420, 252]","[420, 252]",True
+image_geometry,retardance_25x,direction_identity,"[1.0, 0.0, 0.0, 1.0]","[1.0, 0.0, 0.0, 1.0]",True
+image_geometry,retardance_25x,center_at_origin_mm,"[1e-06, -0.0]",|c| <= 0.001,True
+scale_consistency,mri / pli_full,spacing_ratio,"[100.0, 100.0]",100.0,True
+scale_consistency,retardance_100x (low_mri_matched),spacing == full_spacing * factor,"[0.4, 0.4]","[0.4, 0.4]",True
+scale_consistency,retardance_100x (low_mri_matched),size == round(full_size / factor),"[105, 63]","[105, 63]",True
+scale_consistency,retardance_100x (low_mri_matched),center_shift_vs_full_mm,1e-06,<= 1e-3,True
+scale_consistency,retardance_100x (low_mri_matched),extent_diff_vs_full_mm,"[0.048, 0.044]","<= 1 px ([0.4, 0.4])",True
+scale_consistency,retardance_50x (medium),spacing == full_spacing * factor,"[0.2, 0.2]","[0.2, 0.2]",True
+scale_consistency,retardance_50x (medium),size == round(full_size / factor),"[210, 126]","[210, 126]",True
+scale_consistency,retardance_50x (medium),center_shift_vs_full_mm,1e-06,<= 1e-3,True
+scale_consistency,retardance_50x (medium),extent_diff_vs_full_mm,"[0.048, 0.044]","<= 1 px ([0.2, 0.2])",True
+scale_consistency,retardance_25x (high),spacing == full_spacing * factor,"[0.1, 0.1]","[0.1, 0.1]",True
+scale_consistency,retardance_25x (high),size == round(full_size / factor),"[420, 252]","[420, 252]",True
+scale_consistency,retardance_25x (high),center_shift_vs_full_mm,1e-06,<= 1e-3,True
+scale_consistency,retardance_25x (high),extent_diff_vs_full_mm,"[0.048, 0.044]","<= 1 px ([0.1, 0.1])",True
+image_geometry,transmittance_100x,file_exists,sample1_pli_transmittance_scale_100x.nii.gz,exists,True
+image_geometry,transmittance_100x,dimension,2,2,True
+image_geometry,transmittance_100x,spacing_mm,"[0.4, 0.4]","[0.4, 0.4]",True
+image_geometry,transmittance_100x,size_xy,"[105, 63]","[105, 63]",True
+image_geometry,transmittance_100x,direction_identity,"[1.0, 0.0, 0.0, 1.0]","[1.0, 0.0, 0.0, 1.0]",True
+image_geometry,transmittance_100x,center_at_origin_mm,"[1e-06, 1e-06]",|c| <= 0.001,True
+image_geometry,transmittance_50x,file_exists,sample1_pli_transmittance_scale_50x.nii.gz,exists,True
+image_geometry,transmittance_50x,dimension,2,2,True
+image_geometry,transmittance_50x,spacing_mm,"[0.2, 0.2]","[0.2, 0.2]",True
+image_geometry,transmittance_50x,size_xy,"[210, 126]","[210, 126]",True
+image_geometry,transmittance_50x,direction_identity,"[1.0, 0.0, 0.0, 1.0]","[1.0, 0.0, 0.0, 1.0]",True
+image_geometry,transmittance_50x,center_at_origin_mm,"[1e-06, 0.0]",|c| <= 0.001,True
+image_geometry,transmittance_25x,file_exists,sample1_pli_transmittance_scale_25x.nii.gz,exists,True
+image_geometry,transmittance_25x,dimension,2,2,True
+image_geometry,transmittance_25x,spacing_mm,"[0.1, 0.1]","[0.1, 0.1]",True
+image_geometry,transmittance_25x,size_xy,"[420, 252]","[420, 252]",True
+image_geometry,transmittance_25x,direction_identity,"[1.0, 0.0, 0.0, 1.0]","[1.0, 0.0, 0.0, 1.0]",True
+image_geometry,transmittance_25x,center_at_origin_mm,"[1e-06, -0.0]",|c| <= 0.001,True
+scale_consistency,transmittance_100x (low_mri_matched),spacing == full_spacing * factor,"[0.4, 0.4]","[0.4, 0.4]",True
+scale_consistency,transmittance_100x (low_mri_matched),size == round(full_size / factor),"[105, 63]","[105, 63]",True
+scale_consistency,transmittance_100x (low_mri_matched),center_shift_vs_full_mm,1e-06,<= 1e-3,True
+scale_consistency,transmittance_100x (low_mri_matched),extent_diff_vs_full_mm,"[0.048, 0.044]","<= 1 px ([0.4, 0.4])",True
+scale_consistency,transmittance_50x (medium),spacing == full_spacing * factor,"[0.2, 0.2]","[0.2, 0.2]",True
+scale_consistency,transmittance_50x (medium),size == round(full_size / factor),"[210, 126]","[210, 126]",True
+scale_consistency,transmittance_50x (medium),center_shift_vs_full_mm,1e-06,<= 1e-3,True
+scale_consistency,transmittance_50x (medium),extent_diff_vs_full_mm,"[0.048, 0.044]","<= 1 px ([0.2, 0.2])",True
+scale_consistency,transmittance_25x (high),spacing == full_spacing * factor,"[0.1, 0.1]","[0.1, 0.1]",True
+scale_consistency,transmittance_25x (high),size == round(full_size / factor),"[420, 252]","[420, 252]",True
+scale_consistency,transmittance_25x (high),center_shift_vs_full_mm,1e-06,<= 1e-3,True
+scale_consistency,transmittance_25x (high),extent_diff_vs_full_mm,"[0.048, 0.044]","<= 1 px ([0.1, 0.1])",True
+shared_grid,retardance_100x == transmittance_100x,identical_grid,"size=[105, 63] vs [105, 63]",identical,True
+shared_grid,retardance_50x == transmittance_50x,identical_grid,"size=[210, 126] vs [210, 126]",identical,True
+shared_grid,retardance_25x == transmittance_25x,identical_grid,"size=[420, 252] vs [420, 252]",identical,True
+transform,rigid,file_loads,Euler2DTransform,rigid,True
+transform,rigid,determinant > 0 (no reflection),1.0,> 0,True
+transform,rigid,rotation_deg,0.0255,|angle| <= 15.0,True
+transform,rigid,principal_scales,"[1.0, 1.0]","[0.8, 1.25]",True
+transform,rigid,translation_mm,"[1.9983, -1.3334]",|t| <= 10.0,True
+transform,rigid,rigid_scales_unity,"[1.0, 1.0]","[1.0, 1.0]",True
+transform,rigid,tfm_roundtrip_matches_memory,True,True,True
+transform,affine,file_loads,AffineTransform,affine,True
+transform,affine,determinant > 0 (no reflection),0.97097,> 0,True
+transform,affine,rotation_deg,0.1084,|angle| <= 15.0,True
+transform,affine,principal_scales,"[0.9445, 1.028]","[0.8, 1.25]",True
+transform,affine,translation_mm,"[1.8732, -1.6848]",|t| <= 10.0,True
+transform,affine,tfm_roundtrip_matches_memory,True,True,True
+fullres_mapping,affine,"ncc(subsampled, full-res) on MRI grid",0.9995,>= 0.99,True
+fullres_mapping,affine,centroid_shift_mm,0.00251,<= 0.04 (0.1 MRI px),True
