@@ -7,6 +7,9 @@ move the result by tenths of a millimeter of TRE. Every setting in B-D is theref
 * A - repeatability (multithreaded vs single-threaded), the Affine iteration limit, and the start-jitter noise band
 * B - PLI subsampling level used as the moving image (100x / 50x / 25x)
 * C - wrong Rigid starting pose (rotation / translation offsets) and recovery of the result
+* D - hyperparameters: Rigid / Affine (learning rate, histogram bins, Affine iterations), B-Spline control-point
+  spacing, SyN update / total field smoothing
+* E - candidate configuration combining the best D settings, on the same 20 jitters as A3 (defaults stay unchanged)
 """
 
 from __future__ import annotations
@@ -116,6 +119,68 @@ def perturbation_summary(results: pd.DataFrame, noise_results: pd.DataFrame, mar
         fraction_inside_band=("inside_band", "mean"),
     ).reset_index()
     out["delta_median_mm"] = out["tre_median_mm"] - out["band_median_mm"]
+    return out
+
+
+def hyperparameter_configs() -> list[ExperimentConfig]:
+    """D: one-at-a-time hyperparameter changes vs the defaults (single-threaded; combine with ``with_jitter``).
+
+    With the same jitter seeds as A3, the settings that only change a deformable stage reuse exactly the same Rigid /
+    Affine results, so their effect is measured on paired runs.
+    """
+    settings: list[tuple[str, dict, dict]] = [
+        ("affine_lr_0.25", {"affine": {"learning_rate": 0.25}}, {}),
+        ("affine_lr_1.0", {"affine": {"learning_rate": 1.0}}, {}),
+        ("affine_iter_1000", {"affine": {"number_of_iterations": 1000}}, {}),
+        ("bins_32", {"rigid": {"number_of_histogram_bins": 32}, "affine": {"number_of_histogram_bins": 32}}, {}),
+        ("bins_64", {"rigid": {"number_of_histogram_bins": 64}, "affine": {"number_of_histogram_bins": 64}}, {}),
+        ("bspline_spacing_5", {}, {"bspline": {"control_point_spacing_mm": 5.0}}),
+        ("bspline_spacing_7.5", {}, {"bspline": {"control_point_spacing_mm": 7.5}}),
+        ("bspline_spacing_15", {}, {"bspline": {"control_point_spacing_mm": 15.0}}),
+        ("bspline_spacing_20", {}, {"bspline": {"control_point_spacing_mm": 20.0}}),
+        ("syn_flow_sigma_1.5", {}, {"syn": {"flow_sigma": 1.5}}),
+        ("syn_flow_sigma_6", {}, {"syn": {"flow_sigma": 6.0}}),
+        ("syn_total_sigma_0.5", {}, {"syn": {"total_sigma": 0.5}}),
+        ("syn_total_sigma_1", {}, {"syn": {"total_sigma": 1.0}}),
+    ]
+    return [
+        ExperimentConfig("D_hyperparameters", label=label, baseline_overrides=b, deformable_overrides=d, threads=1)
+        for label, b, d in settings
+    ]
+
+
+RECOMMENDED_BASELINE_OVERRIDES = {"rigid": {"number_of_histogram_bins": 32}, "affine": {"number_of_histogram_bins": 32}}
+RECOMMENDED_DEFORMABLE_OVERRIDES = {"bspline": {"control_point_spacing_mm": 20.0}}
+
+
+def recommended_configs(n: int = 20) -> list[ExperimentConfig]:
+    """E: 32 histogram bins for Rigid / Affine and 20 mm B-Spline control-point spacing, as a ``n``-jitter ensemble."""
+    return with_jitter(
+        [ExperimentConfig("E_candidate", label="bins32_spacing20", baseline_overrides=RECOMMENDED_BASELINE_OVERRIDES,
+                          deformable_overrides=RECOMMENDED_DEFORMABLE_OVERRIDES, threads=1)],
+        n,
+    )
+
+
+def setting_summary(results: pd.DataFrame, noise_results: pd.DataFrame, n_reference: int | None = None) -> pd.DataFrame:
+    """Per setting and method: median TRE / Dice next to the default's (A3 runs with the same jitter seeds).
+
+    ``delta_median_mm`` < 0 means the setting lowers the typical TRE. ``n_reference`` limits the A3 reference to
+    the first jitter seeds (default: as many seeds as the settings use).
+    """
+    seeds = sorted(results["jitter"].unique())
+    n_ref = n_reference if n_reference is not None else len(seeds)
+    ref = noise_results[noise_results["jitter"].isin(sorted(noise_results["jitter"].unique())[:n_ref])]
+    ref_med = ref.groupby("method").agg(default_tre_median_mm=("tre_point_mean_mm", "median"), default_dice_median=("dice", "median"))
+    out = results.groupby(["experiment", "label", "method"], sort=False).agg(
+        n_runs=("failed", "size"),
+        n_failed=("failed", "sum"),
+        tre_median_mm=("tre_point_mean_mm", "median"),
+        tre_min_mm=("tre_point_mean_mm", "min"),
+        tre_max_mm=("tre_point_mean_mm", "max"),
+        dice_median=("dice", "median"),
+    ).reset_index().join(ref_med, on="method")
+    out["delta_median_mm"] = out["tre_median_mm"] - out["default_tre_median_mm"]
     return out
 
 
