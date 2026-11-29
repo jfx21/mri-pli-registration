@@ -1,16 +1,30 @@
 {
   "project": "MRI-to-PLI-Registration",
-  "subject_id": "TBD",
+  "subject_id": "sample1",
   "anatomical_region": "corpus_callosum",
   "registration_library": "SimpleITK_or_ANTsPy",
   "dataset": {
-    "mri_raw_path": "",
-    "pli_raw_path": "",
-    "pli_selected_channel": "transmittance",
-    "mri_spacing_mm": [],
-    "pli_original_spacing_mm": [],
-    "mri_dimensions": [],
-    "pli_original_dimensions": []
+    "mri_raw_path": "data/raw/sample1/MRI/DiffusionTensor/dti_S0.nii.gz",
+    "pli_raw_path": "data/raw/sample1/PLI/Transmittance/Transmittance_09.tif",
+    "pli_selected_channel": "retardance",
+    "mri_spacing_mm": [
+      0.4,
+      0.4,
+      0.4
+    ],
+    "pli_original_spacing_mm": [
+      0.004,
+      0.004
+    ],
+    "mri_dimensions": [
+      128,
+      96,
+      10
+    ],
+    "pli_original_dimensions": [
+      6311,
+      10512
+    ]
   },
   "preprocessing": {
     "mri_processed_path": "",
