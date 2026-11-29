@@ -20,8 +20,8 @@ mri-pli-registration/
 ├── notebooks/
 │   ├── 01_explore.ipynb          # Task 1: Dataset exploration
 │   ├── 02_preprocess.ipynb       # Task 2: Preprocessing & physical coordinate frame
-│   ├── 03_subsample.ipynb        # Task 3: PLI subsampling pyramid (upcoming)
-│   ├── 04_baseline_reg.ipynb     # Task 4: POC baseline registration — Rigid + Affine (upcoming)
+│   ├── 03_subsample.ipynb        # Task 3: PLI subsampling pyramid
+│   ├── 04_baseline_reg.ipynb     # Task 4: POC baseline registration — Rigid + Affine
 │   ├── 05_deformable.ipynb       # Task 5: Deformable registration & cross-modal metrics (upcoming)
 │   ├── 06_validate.ipynb         # Task 6: Landmark & boundary validation (upcoming)
 │   ├── 07_sensitivity.ipynb      # Task 7: Subsampling & initialization sensitivity (upcoming)
@@ -33,8 +33,8 @@ mri-pli-registration/
 ├── src/
 │   ├── explore/                  # Task 1 helpers: loaders, intensity stats, plotting, contract
 │   ├── preprocess/               # Task 2 helpers: MRI/PLI preprocessing, 2D physical frame, QC
-│   ├── subsample/                # Task 3 helpers: anti-aliased PLI downsampling (upcoming)
-│   ├── registration/             # Tasks 4–5 helpers: Rigid, Affine, deformable pipelines (upcoming)
+│   ├── subsample/                # Task 3 helpers: anti-aliased PLI downsampling & contract QC
+│   ├── registration/             # Tasks 4–5 helpers: Rigid, Affine, deformable pipelines
 │   ├── validation/               # Tasks 6–7 helpers: TRE, DSC, HD95, ASD, sensitivity (upcoming)
 │   └── visualization/            # Task 8 helpers: overlays, checkerboards, contours (upcoming)
 ├── metadata_contract.json        # Shared pipeline configuration and artifact registry
@@ -70,7 +70,9 @@ Run notebooks sequentially from `notebooks/`:
 
 1. `01_explore.ipynb` — inspects raw MRI/PLI data, saves overview figures, and populates the `dataset` block of `metadata_contract.json`.
 2. `02_preprocess.ipynb` — extracts and normalizes MRI slice `z = 5` and full-resolution PLI into a shared centered 2D physical frame (`data/processed/`), saves QC check, and updates `metadata_contract.json`.
-3. `03_subsample.ipynb` through `08_visualize.ipynb` — read their inputs and metadata from `metadata_contract.json`. See [`POC.md`](POC.md) for current task status and acceptance criteria.
+3. `03_subsample.ipynb` — generates anti-aliased subsampled PLI levels (`100x`, `50x`, `25x`) in `data/subsampled/`, saves pyramid QC, and updates `metadata_contract.json`.
+4. `04_baseline_reg.ipynb` — runs Rigid (`Euler2DTransform`) and Affine (`AffineTransform(2)`) registration using SimpleITK and Mattes Mutual Information, applies the physical transform to full-resolution PLI, saves transforms and POC overlay check, and updates `metadata_contract.json`.
+5. `05_deformable.ipynb` through `08_visualize.ipynb` — read their inputs and metadata from `metadata_contract.json`. See [`POC.md`](POC.md) for current task status and acceptance criteria.
 
 ## Git Workflow
 
