@@ -101,13 +101,13 @@ def perturbation_configs(
 
 
 def perturbation_summary(results: pd.DataFrame, noise_results: pd.DataFrame, margin_mm: float = 0.05) -> pd.DataFrame:
-    """Per start offset and method: median TRE, change vs the A3 noise median, and the fraction of ensemble runs whose
-    TRE stays inside the A3 noise band (+- ``margin_mm``), i.e. that end where an unperturbed start would.
+    """Per start offset and method: median TRE, change vs the A3 noise median, and the fraction of ensemble runs that
+    recovered, i.e. did not fail and ended no worse than an unperturbed start can (TRE <= A3 band max + ``margin_mm``).
     """
     band = noise_band(noise_results)
     df = results[results["experiment"] == "C_perturbation"].copy()
     df = df.join(band, on="method")
-    df["inside_band"] = (~df["failed"]) & df["tre_point_mean_mm"].between(df["band_min"] - margin_mm, df["band_max"] + margin_mm)
+    df["recovered"] = (~df["failed"]) & (df["tre_point_mean_mm"] <= df["band_max"] + margin_mm)
     df["initial_offset_mm"] = (df["tx_mm"] ** 2 + df["ty_mm"] ** 2) ** 0.5
     out = df.groupby(["label", "method"], sort=False).agg(
         rotation_deg=("rotation_deg", "first"),
@@ -116,7 +116,7 @@ def perturbation_summary(results: pd.DataFrame, noise_results: pd.DataFrame, mar
         n_failed=("failed", "sum"),
         tre_median_mm=("tre_point_mean_mm", "median"),
         band_median_mm=("band_median", "first"),
-        fraction_inside_band=("inside_band", "mean"),
+        fraction_recovered=("recovered", "mean"),
     ).reset_index()
     out["delta_median_mm"] = out["tre_median_mm"] - out["band_median_mm"]
     return out

@@ -1,6 +1,6 @@
 """Task 6 validation package: landmark protocol and I/O, target registration error, overlap metrics, figures, contract update; Task 7 sensitivity runner."""
 
-from .contract import update_validation_contract
+from .contract import update_sensitivity_contract, update_validation_contract
 from .experiments import (
     RECOMMENDED_BASELINE_OVERRIDES,
     RECOMMENDED_DEFORMABLE_OVERRIDES,
@@ -42,7 +42,14 @@ from .overlap import (
     segment_bright_structure,
     surface_distances,
 )
-from .qc import save_landmark_figure, save_overlap_figure, save_tre_figure
+from .qc import (
+    save_hyperparameter_figure,
+    save_landmark_figure,
+    save_noise_band_figure,
+    save_overlap_figure,
+    save_perturbation_figure,
+    save_tre_figure,
+)
 from .sensitivity import (
     METHODS,
     EvaluationContext,
@@ -102,14 +109,18 @@ __all__ = [
     "resolution_configs",
     "run_experiment",
     "run_experiments",
+    "save_hyperparameter_figure",
     "save_landmark_figure",
+    "save_noise_band_figure",
     "save_overlap_figure",
+    "save_perturbation_figure",
     "save_tre_figure",
     "segment_bright_structure",
     "setting_summary",
     "summarize_tre",
     "surface_distances",
     "thread_limit",
+    "update_sensitivity_contract",
     "update_validation_contract",
     "with_jitter",
 ]

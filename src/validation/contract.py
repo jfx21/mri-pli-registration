@@ -48,3 +48,31 @@ def update_validation_contract(
         json.dump(contract, f, indent=2, ensure_ascii=False)
 
     return contract
+
+
+def update_sensitivity_contract(
+    contract_path: Path,
+    repo_root: Path,
+    runs_csv_path: Path,
+    summary_csv_path: Path,
+    figure_paths: dict[str, Path],
+    n_registrations: int,
+    findings: dict[str, Any],
+    recommended_overrides: dict[str, Any],
+) -> dict[str, Any]:
+    """Record Task 7 outputs in the ``sensitivity`` block of metadata_contract.json (defaults are not changed)."""
+    contract_path = Path(contract_path).resolve()
+    contract = load_contract(contract_path)
+
+    block = contract.setdefault("sensitivity", {})
+    block["runs_csv_path"] = to_relative_posix(runs_csv_path, repo_root)
+    block["summary_csv_path"] = to_relative_posix(summary_csv_path, repo_root)
+    block["figure_paths"] = {name: to_relative_posix(path, repo_root) for name, path in figure_paths.items()}
+    block["n_registrations"] = int(n_registrations)
+    block["findings"] = findings
+    block["recommended_overrides"] = recommended_overrides
+
+    with contract_path.open("w", encoding="utf-8") as f:
+        json.dump(contract, f, indent=2, ensure_ascii=False)
+
+    return contract
