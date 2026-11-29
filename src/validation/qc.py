@@ -115,7 +115,7 @@ def save_overlap_figure(
     e = _extent(mri_on_grid)
     shape = fixed_seg.shape
     xs, ys = np.linspace(e[0], e[1], shape[1]), np.linspace(e[3], e[2], shape[0])
-    fig, axes = plt.subplots(1, len(mapped_segs), figsize=(5.4 * len(mapped_segs), 4.6), squeeze=False)
+    fig, axes = plt.subplots(1, len(mapped_segs), figsize=(5.4 * len(mapped_segs), 5.0), squeeze=False)
     for ax, (name, seg) in zip(axes[0], mapped_segs.items()):
         _show(ax, mri_on_grid, name)
         ax.contour(xs, ys, regions[name].astype(float), levels=[0.5], colors="lightgray", linewidths=0.8)
@@ -123,7 +123,7 @@ def save_overlap_figure(
         ax.contour(xs, ys, seg.astype(float), levels=[0.5], colors="cyan", linewidths=1.2)
     fig.suptitle("Corpus callosum / white-matter band: MRI segmentation (red) vs mapped PLI segmentation (cyan); "
                  "gray = compared region", fontsize=10)
-    plt.tight_layout(rect=(0, 0.02, 1, 0.95))
+    plt.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(output_path, dpi=150)
     plt.close(fig)
     return output_path
