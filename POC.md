@@ -21,8 +21,8 @@ This document defines the minimal Proof of Concept (POC) scope, task division ac
 | Task | Scope | Owner | Notebook / Module | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | Oxford Digital Brain Bank exploration, *corpus callosum* sample selection, metadata inspection | Contributor 1 | `notebooks/01_explore.ipynb`, `src/explore/` | [x] Done |
-| **2** | MRI and PLI preprocessing, PLI channel selection, centered 2D physical coordinate frame | Contributor 1 | `notebooks/02_preprocess.ipynb`, `src/preprocess/` | [ ] In Progress |
-| **3** | PLI subsampling to MRI-compatible resolution (minimum 3 resolution levels) | Contributor 1 | `notebooks/03_subsample.ipynb`, `src/subsample/` | [ ] To Do |
+| **2** | MRI and PLI preprocessing, PLI channel selection, centered 2D physical coordinate frame | Contributor 1 | `notebooks/02_preprocess.ipynb`, `src/preprocess/` | [x] Done |
+| **3** | PLI subsampling to MRI-compatible resolution (minimum 3 resolution levels) | Contributor 1 | `notebooks/03_subsample.ipynb`, `src/subsample/` | [ ] In Progress |
 | **4A** | Baseline Rigid + Affine registration, transform export, `metadata_contract.json` update | Contributor 1 | `notebooks/04_baseline_reg.ipynb`, `src/registration/` | [ ] To Do |
 | **4B** | POC handoff verification, physical space audit, pipeline parameterization | Contributor 2 | `notebooks/04_baseline_reg.ipynb`, `src/registration/` | [ ] Waiting on 4A |
 | **5** | Deformable registration (SyN / B-Spline), cross-modal similarity metric evaluation (MI, NMI, NCC) | Contributor 2 | `notebooks/05_deformable.ipynb`, `src/registration/` | [ ] Pending |
