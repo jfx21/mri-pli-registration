@@ -16,14 +16,15 @@ mri-pli-registration/
 ├── data/
 │   ├── raw/                      # Local raw data (ignored by Git) + DATA_SOURCE.md
 │   ├── processed/                # Normalized 2D NIfTI images in a common physical frame
-│   └── subsampled/               # Multi-resolution PLI pyramid for registration & sensitivity tests
+│   ├── subsampled/               # Multi-resolution PLI pyramid for registration & sensitivity tests
+│   └── landmarks/                # Task 6 MRI / PLI validation landmarks (tracked in Git)
 ├── notebooks/
 │   ├── 01_explore.ipynb          # Task 1: Dataset exploration
 │   ├── 02_preprocess.ipynb       # Task 2: Preprocessing & physical coordinate frame
 │   ├── 03_subsample.ipynb        # Task 3: PLI subsampling pyramid
 │   ├── 04_baseline_reg.ipynb     # Task 4: POC baseline registration — Rigid + Affine, handoff audit
 │   ├── 05_deformable.ipynb       # Task 5: Deformable registration (B-Spline, SyN) & cross-modal metrics
-│   ├── 06_validate.ipynb         # Task 6: Landmark & boundary validation (upcoming)
+│   ├── 06_validate.ipynb         # Task 6: Landmark (TRE) & overlap (Dice, HD95, ASSD) validation
 │   ├── 07_sensitivity.ipynb      # Task 7: Subsampling & initialization sensitivity (upcoming)
 │   └── 08_visualize.ipynb        # Task 8: Visual evaluation & failure cases (upcoming)
 ├── results/
@@ -35,7 +36,7 @@ mri-pli-registration/
 │   ├── preprocess/               # Task 2 helpers: MRI/PLI preprocessing, 2D physical frame, QC
 │   ├── subsample/                # Task 3 helpers: anti-aliased PLI downsampling & contract QC
 │   ├── registration/             # Tasks 4–5 helpers: Rigid, Affine, physical-space audit, B-Spline, SyN, MI/NMI/NCC metrics
-│   ├── validation/               # Tasks 6–7 helpers: TRE, DSC, HD95, ASD, sensitivity (upcoming)
+│   ├── validation/               # Tasks 6–7 helpers: landmarks, TRE, Dice, HD95, ASSD (sensitivity upcoming)
 │   └── visualization/            # Task 8 helpers: overlays, checkerboards, contours (upcoming)
 ├── metadata_contract.json        # Shared pipeline configuration and artifact registry
 ├── POC.md                        # Proof of Concept specification and handoff checklist
@@ -73,7 +74,8 @@ Run notebooks sequentially from `notebooks/`:
 3. `03_subsample.ipynb` — generates anti-aliased subsampled PLI levels (`100x`, `50x`, `25x`) in `data/subsampled/`, saves pyramid QC, and updates `metadata_contract.json`.
 4. `04_baseline_reg.ipynb` — runs Rigid (`Euler2DTransform`) and Affine (`AffineTransform(2)`) registration using SimpleITK and Mattes Mutual Information, applies the physical transform to full-resolution PLI, saves transforms and POC overlay check, and updates `metadata_contract.json`. All registration hyperparameters are read from `baseline_registration.parameters` in the contract; section 6 runs the Task 4B physical-space audit and saves `results/metrics/sample1_physical_space_audit.csv` (the notebook stops if any check fails).
 5. `05_deformable.ipynb` — refines the Affine baseline with B-Spline (SimpleITK) and SyN (ANTsPy), scores Identity / Rigid / Affine / B-Spline / SyN with MI, NMI, NCC and Mattes MI (`results/metrics/sample1_deformable_metrics.csv`), checks topology (Jacobian) and full-resolution mapping, saves overlay and deformation-field figures and the transforms, and fills the `deformable_registration` block of `metadata_contract.json` (hyperparameters in `deformable_registration.parameters`).
-6. `06_validate.ipynb` through `08_visualize.ipynb` — read their inputs and metadata from `metadata_contract.json`. See [`POC.md`](POC.md) for current task status and acceptance criteria.
+6. `06_validate.ipynb` — validates Identity / Rigid / Affine / B-Spline / SyN independently of the optimized metrics: TRE on MRI / PLI landmarks from `data/landmarks/` (two raters, `results/metrics/sample1_tre.csv`) and Dice / HD95 / ASSD of independently segmented corpus callosum masks (`results/metrics/sample1_overlap.csv`), writes `results/metrics/validation_summary.csv` and figures, selects the primary deformable method by TRE, and fills `validation_and_deformable` in `metadata_contract.json`.
+7. `07_sensitivity.ipynb` and `08_visualize.ipynb` — read their inputs and metadata from `metadata_contract.json`. See [`POC.md`](POC.md) for current task status and acceptance criteria.
 
 ## Git Workflow
 
