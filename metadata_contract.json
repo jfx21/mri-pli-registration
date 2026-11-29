@@ -2,7 +2,7 @@
   "project": "MRI-to-PLI-Registration",
   "subject_id": "sample1",
   "anatomical_region": "corpus_callosum",
-  "registration_library": "SimpleITK_or_ANTsPy",
+  "registration_library": "SimpleITK",
   "dataset": {
     "mri_raw_path": "data/raw/sample1/MRI/DiffusionTensor/dti_FA.nii.gz",
     "pli_raw_path": "data/raw/sample1/PLI/Retardance/Retardance_09.tif",
@@ -134,9 +134,12 @@
   },
   "baseline_registration": {
     "metric": "MattesMutualInformation",
-    "rigid_transform_path": "",
-    "affine_transform_path": "",
-    "poc_overlay_image_path": ""
+    "rigid_transform_path": "results/transforms/sample1_rigid.tfm",
+    "affine_transform_path": "results/transforms/sample1_affine.tfm",
+    "poc_overlay_image_path": "results/figures/poc_overlay_check.png",
+    "subsampling_level": "low_mri_matched",
+    "rigid_final_metric": -0.448859,
+    "affine_final_metric": -0.502708
   },
   "validation_and_deformable": {
     "deformable_transform_path": "",
