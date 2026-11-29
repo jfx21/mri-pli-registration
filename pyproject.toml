@@ -1,7 +1,7 @@
 [project]
 name = "mri-pli-registration"
 version = "0.1.0"
-description = "Add your description here"
+description = "Cross-modal brain registration pipeline from MRI to Polarized Light Imaging (PLI)"
 readme = "README.md"
 authors = [
     { name = "jfx21", email = "81051927+jfx21@users.noreply.github.com" }
