@@ -1,0 +1,15 @@
+landmark_id,rater,x_mm,y_mm
+L02_cc_top_midline,claude,-3.0,5.5
+L03_gap_left_end,claude,-10.1,3.9
+L05_loop_left_tip,claude,-15.3,-1.3
+L06_loop_right_tip,claude,9.2,-1.6
+L07_loop_top_left,claude,-10.0,-5.2
+L08_loop_top_right,claude,5.5,-3.9
+L09_dark_spot_upper_left,claude,-14.2,-8.6
+L02_cc_top_midline,contributor2,-3.274,5.0333
+L03_gap_left_end,contributor2,-10.3476,4.4667
+L05_loop_left_tip,contributor2,-15.2248,-1.107
+L06_loop_right_tip,contributor2,9.1278,-1.5491
+L07_loop_top_left,contributor2,-10.0599,-5.4825
+L08_loop_top_right,contributor2,5.9787,-3.714
+L09_dark_spot_upper_left,contributor2,-14.5213,-8.4263
