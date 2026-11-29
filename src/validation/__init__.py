@@ -1,5 +1,6 @@
-"""Task 6 validation package: landmark protocol and I/O, target registration error, overlap metrics."""
+"""Task 6 validation package: landmark protocol and I/O, target registration error, overlap metrics, figures, contract update."""
 
+from .contract import update_validation_contract
 from .landmarks import (
     LANDMARK_COLUMNS,
     LANDMARK_PROTOCOL,
@@ -22,6 +23,7 @@ from .overlap import (
     segment_bright_structure,
     surface_distances,
 )
+from .qc import save_landmark_figure, save_overlap_figure, save_tre_figure
 from .tre import compare_tre, landmark_tre, summarize_tre
 
 __all__ = [
@@ -43,7 +45,11 @@ __all__ = [
     "paired_landmarks",
     "protocol_frame",
     "read_landmark_file",
+    "save_landmark_figure",
+    "save_overlap_figure",
+    "save_tre_figure",
     "segment_bright_structure",
     "summarize_tre",
     "surface_distances",
+    "update_validation_contract",
 ]
