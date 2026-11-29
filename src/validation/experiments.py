@@ -1,6 +1,7 @@
 """Task 7 experiment definitions (lists of ``ExperimentConfig``) and result summaries.
 
 * A - repeatability (multithreaded vs single-threaded) and the Affine iteration limit
+* B - PLI subsampling level used as the moving image (100x / 50x / 25x)
 """
 
 from __future__ import annotations
@@ -31,6 +32,11 @@ def affine_iteration_configs(iterations: tuple[int, ...] = (300, 1000, 3000)) ->
         )
         for n in iterations
     ]
+
+
+def resolution_configs(levels: tuple[str, ...] = ("low_mri_matched", "medium", "high")) -> list[ExperimentConfig]:
+    """B: register each PLI subsampling level (single-threaded, so only the level changes)."""
+    return [ExperimentConfig("B_resolution", label=level, level=level, threads=1) for level in levels]
 
 
 def repeatability_summary(results: pd.DataFrame) -> pd.DataFrame:

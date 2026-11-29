@@ -114,7 +114,13 @@ def build_context(contract: dict[str, Any], repo_root: Path, eval_level: str = "
 
 @contextmanager
 def thread_limit(threads: int | None) -> Iterator[None]:
-    """Temporarily set the SimpleITK (and ITK env, used by ANTs) default number of threads."""
+    """Temporarily set the SimpleITK default number of threads (Rigid, Affine, B-Spline).
+
+    ANTs (SyN) reads ``ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS`` only once, at its first call in the process, and its
+    result depends on the thread count. The variable is set here too, but it only takes effect if no ANTs call has
+    happened yet; to make every SyN run comparable, set it once before the first experiment (see
+    ``fix_ants_threads``).
+    """
     if threads is None:
         yield
         return
@@ -130,6 +136,16 @@ def thread_limit(threads: int | None) -> Iterator[None]:
             os.environ.pop("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", None)
         else:
             os.environ["ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"] = previous_env
+
+
+def fix_ants_threads(threads: int = 1) -> None:
+    """Pin the ANTs (ITK) thread count for the whole process; call before the first SyN registration.
+
+    SimpleITK also reads the variable when its global default is first queried, so that default is initialized
+    (to all cores) before the variable is set; SimpleITK stays multithreaded unless ``thread_limit`` is used.
+    """
+    sitk.ProcessObject.GetGlobalDefaultNumberOfThreads()
+    os.environ["ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"] = str(int(threads))
 
 
 def perturbation_transform(moving: sitk.Image, perturbation: Perturbation) -> sitk.Euler2DTransform:
