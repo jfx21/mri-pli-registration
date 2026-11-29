@@ -11,8 +11,8 @@ This document defines the minimal Proof of Concept (POC) scope, task division ac
   * Environment managed via `uv` (`pyproject.toml` + `uv.lock`).
   * Working image format: 2D `.nii.gz` (preserving physical `spacing`, `origin`, and `direction` via SimpleITK).
   * Registration backend (to be finalized in Task 4A):
-    * [ ] SimpleITK
-    * [ ] ANTsPy (`antspyx`)
+    * [x] SimpleITK
+    * [x] ANTsPy (`antspyx`)
 
 ---
 
