@@ -1,6 +1,13 @@
 """Task 8 visualization package: comparison panels (side by side, overlay, checkerboard, contours) and figures."""
 
 from .figures import (
+    CONTOUR_STYLE,
+    DEFAULT_CONTOUR_LEVELS,
+    crop_physical,
+    map_points,
+    mri_contour_set,
+    mri_isocontours_mm,
+    save_fullres_contour_figure,
     DEFAULT_ROIS,
     METHOD_LABELS,
     load_registration_transforms,
@@ -23,6 +30,8 @@ from .panels import (
 )
 
 __all__ = [
+    "CONTOUR_STYLE",
+    "DEFAULT_CONTOUR_LEVELS",
     "DEFAULT_ROIS",
     "DisplayPair",
     "METHOD_LABELS",
@@ -31,12 +40,17 @@ __all__ = [
     "checkerboard",
     "checkerboard_mask",
     "contour_rgb",
+    "crop_physical",
     "display_pair",
     "image_extent",
     "load_registration_transforms",
+    "map_points",
     "mask_outline",
+    "mri_contour_set",
+    "mri_isocontours_mm",
     "normalize",
     "overlay_rgb",
+    "save_fullres_contour_figure",
     "save_method_comparison",
     "save_zoom_comparison",
     "structure_edges",
