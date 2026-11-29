@@ -138,8 +138,11 @@
     "affine_transform_path": "results/transforms/sample1_affine.tfm",
     "poc_overlay_image_path": "results/figures/poc_overlay_check.png",
     "subsampling_level": "low_mri_matched",
-    "rigid_final_metric": -0.448859,
-    "affine_final_metric": -0.502708
+    "rigid_final_metric": -0.455418,
+    "affine_final_metric": -0.495164,
+    "physical_audit_path": "results/metrics/sample1_physical_space_audit.csv",
+    "physical_audit_passed": true,
+    "physical_audit_n_checks": 109
   },
   "validation_and_deformable": {
     "deformable_transform_path": "",
