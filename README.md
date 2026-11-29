@@ -4,36 +4,43 @@ Reproducible registration and validation pipeline aligning post-mortem human *co
 
 ## Project Scope
 
-* **Objective:** Transfer anatomical information from structural/diffusion MRI (`0.4 mm/voxel`) to high-resolution PLI (`0.004 mm/pixel`) while handling the `100:1` resolution gap and cross-modal contrast differences.
-* **POC Specification & Task Tracking:** See [`POC.md`](POC.md) for the full 8-task workflow, technical decision log, and Task 4 handoff criteria.
-* **Data Contract:** [`metadata_contract.json`](metadata_contract.json) stores shared relative paths, physical spacing, subsampling levels, and transform paths across all pipeline stages.
+- **Objective:** Transfer anatomical information from diffusion/structural MRI (`0.4 mm/voxel`) to high-resolution PLI (`0.004 mm/pixel`) while handling the `100:1` resolution gap and cross-modal contrast differences.
+- **Architecture:** Data-science workflow separating reusable Python helper modules (`src/<stage>/`) from interactive execution and analysis notebooks (`notebooks/01_*.ipynb`–`08_*.ipynb`).
+- **POC Specification & Task Tracking:** See [`POC.md`](POC.md) for the full 8-task workflow, technical decision log, and Task 4 handoff criteria.
+- **Data Contract:** [`metadata_contract.json`](metadata_contract.json) stores shared relative paths, physical spacing, subsampling levels, and transform paths across all pipeline stages.
 
 ## Repository Structure
 
 ```text
 mri-pli-registration/
 ├── data/
-│   ├── raw/                  # Local raw data (ignored by Git) + DATA_SOURCE.md
-│   ├── processed/            # Normalized 2D/3D NIfTI images in a common physical frame
-│   └── subsampled/           # Multi-resolution PLI pyramid for registration & sensitivity tests
+│   ├── raw/                      # Local raw data (ignored by Git) + DATA_SOURCE.md
+│   ├── processed/                # Normalized 2D NIfTI images in a common physical frame
+│   └── subsampled/               # Multi-resolution PLI pyramid for registration & sensitivity tests
 ├── notebooks/
-│   └── 01_explore.ipynb      # Interactive dataset exploration (Task 1)
+│   ├── 01_explore.ipynb          # Task 1: Dataset exploration
+│   ├── 02_preprocess.ipynb       # Task 2: Preprocessing & physical coordinate frame
+│   ├── 03_subsample.ipynb        # Task 3: PLI subsampling pyramid (upcoming)
+│   ├── 04_baseline_reg.ipynb     # Task 4: POC baseline registration — Rigid + Affine (upcoming)
+│   ├── 05_deformable.ipynb       # Task 5: Deformable registration & cross-modal metrics (upcoming)
+│   ├── 06_validate.ipynb         # Task 6: Landmark & boundary validation (upcoming)
+│   ├── 07_sensitivity.ipynb      # Task 7: Subsampling & initialization sensitivity (upcoming)
+│   └── 08_visualize.ipynb        # Task 8: Visual evaluation & failure cases (upcoming)
 ├── results/
-│   ├── figures/              # Overview plots, overlays, checkerboards, contour comparisons
-│   ├── metrics/              # Quantitative validation tables (TRE, DSC, HD95, ASD)
-│   └── transforms/           # Estimated Rigid, Affine, and deformable transforms (ignored by Git)
+│   ├── figures/                  # Overview plots, QC checks, overlays, checkerboards, contours
+│   ├── metrics/                  # Quantitative validation tables (TRE, DSC, HD95, ASD)
+│   └── transforms/               # Estimated Rigid, Affine, and deformable transforms (ignored by Git)
 ├── src/
-│   ├── explore/              # Modular loaders, intensity stats, plotting, and contract helpers
-│   ├── 02_preprocess.py      # Task 2 preprocessing (upcoming)
-│   ├── 03_subsample.py       # Task 3 PLI subsampling pyramid (upcoming)
-│   ├── 04_baseline_reg.py    # Task 4 POC baseline registration: Rigid + Affine (upcoming)
-│   ├── 05_deformable.py      # Task 5 deformable registration & metric comparison (upcoming)
-│   ├── 06_validate.py        # Task 6 landmark & boundary validation (upcoming)
-│   ├── 07_sensitivity.py     # Task 7 subsampling & initialization sensitivity analysis (upcoming)
-│   └── 08_visualize.py       # Task 8 final visual evaluation & failure cases (upcoming)
-├── metadata_contract.json    # Shared pipeline configuration and artifact registry
-├── POC.md                    # Proof of Concept specification and handoff checklist
-├── requirements.txt          # Python dependencies
+│   ├── explore/                  # Task 1 helpers: loaders, intensity stats, plotting, contract
+│   ├── preprocess/               # Task 2 helpers: MRI/PLI preprocessing, 2D physical frame, QC
+│   ├── subsample/                # Task 3 helpers: anti-aliased PLI downsampling (upcoming)
+│   ├── registration/             # Tasks 4–5 helpers: Rigid, Affine, deformable pipelines (upcoming)
+│   ├── validation/               # Tasks 6–7 helpers: TRE, DSC, HD95, ASD, sensitivity (upcoming)
+│   └── visualization/            # Task 8 helpers: overlays, checkerboards, contours (upcoming)
+├── metadata_contract.json        # Shared pipeline configuration and artifact registry
+├── POC.md                        # Proof of Concept specification and handoff checklist
+├── pyproject.toml                # Project configuration and Python dependencies
+├── uv.lock                       # Locked dependency versions
 └── README.md
 ```
 
@@ -47,49 +54,28 @@ uv sync
 
 This creates `.venv/` and installs exact pinned versions from `uv.lock`.
 
-## Pipeline Usage
-
-### Task 1: Dataset Exploration
-
-Interactive inspection via JupyterLab:
-
-```bash
-uv run jupyter lab notebooks/01_explore.ipynb
-```
-
 ## Dataset Setup
 
 Raw imaging files are excluded from version control due to file size. Follow [`data/raw/DATA_SOURCE.md`](data/raw/DATA_SOURCE.md) to download the Oxford Digital Brain Bank *Human Callosum MRI-PLI-Histology* (`sample1`) archives and extract them into `data/raw/sample1/`.
 
 ## Pipeline Usage
 
-### Task 1: Dataset Exploration
-
-Interactive inspection via JupyterLab:
+Launch JupyterLab inside the managed `uv` environment:
 
 ```bash
-jupyter lab notebooks/01_explore.ipynb
+uv run jupyter lab
 ```
 
-Or via CLI (updates `metadata_contract.json` and saves `results/figures/01_explore_overview.png`):
+Run notebooks sequentially from `notebooks/`:
 
-```bash
-python src/01_explore.py \
-  --mri data/raw/sample1/MRI/DiffusionTensor/dti_FA.nii.gz \
-  --pli data/raw/sample1/PLI/Retardance/Retardance_09.tif \
-  --subject-id sample1 \
-  --pli-channel retardance \
-  --pli-spacing 0.004 0.004
-```
-
-### Tasks 2–8
-
-Subsequent stages (`02_preprocess.py` through `08_visualize.py`) read their input paths and physical metadata directly from `metadata_contract.json`. Refer to [`POC.md`](POC.md) for current task status and acceptance criteria.
+1. `01_explore.ipynb` — inspects raw MRI/PLI data, saves overview figures, and populates the `dataset` block of `metadata_contract.json`.
+2. `02_preprocess.ipynb` — extracts and normalizes MRI slice `z = 5` and full-resolution PLI into a shared centered 2D physical frame (`data/processed/`), saves QC check, and updates `metadata_contract.json`.
+3. `03_subsample.ipynb` through `08_visualize.ipynb` — read their inputs and metadata from `metadata_contract.json`. See [`POC.md`](POC.md) for current task status and acceptance criteria.
 
 ## Git Workflow
 
-* `main`: stable releases (merged via Pull Request).
-* Feature branches: `feat/task<N>-<short-name>`
+- `main`: stable releases (merged via Pull Request).
+- Feature branches: `feat/task<N>-<short-name>`
 
 ## Data Reference
 
