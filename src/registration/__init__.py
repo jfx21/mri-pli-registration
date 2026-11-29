@@ -26,11 +26,13 @@ from .deformable import (
     DEFAULT_DEFORMABLE_PARAMETERS,
     bspline_mesh_size,
     deformation_statistics,
+    fixed_space_grid,
     register_bspline,
     register_syn,
     resolve_deformable_parameters,
     sitk_to_ants,
     transform_to_displacement,
+    warp_to_fixed_space,
 )
 from .metrics import (
     compare_alignments,
@@ -55,6 +57,7 @@ __all__ = [
     "evaluate_alignment",
     "extract_affine_2d",
     "extract_euler_2d",
+    "fixed_space_grid",
     "get_affine_parameters",
     "load_transform",
     "mattes_mutual_information",
@@ -78,4 +81,5 @@ __all__ = [
     "transform_to_displacement",
     "update_baseline_registration_contract",
     "update_physical_audit_contract",
+    "warp_to_fixed_space",
 ]

@@ -9,10 +9,13 @@ The deformable stage is always estimated on top of the fixed Affine transform
 (``SetMovingInitialTransform``), so the returned transform is a composite
 ``Affine o B-Spline`` that maps fixed MRI physical points to moving PLI physical points and can be
 applied to any PLI resolution level (including full resolution) exactly like the baseline transforms.
+``warp_to_fixed_space`` does that for full-resolution PLI, on the MRI grid or on a finer grid covering the same
+MRI field of view.
 """
 
 from __future__ import annotations
 
+import math
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -247,6 +250,45 @@ def register_syn(
     # DisplacementFieldTransform takes ownership of (and empties) its input image, so pass a copy.
     composite.AddTransform(sitk.DisplacementFieldTransform(sitk.Image(field)))  # applied first
     return composite, field
+
+
+def fixed_space_grid(fixed: sitk.Image, spacing_mm: float) -> sitk.Image:
+    """Empty float image covering the same physical field of view and center as ``fixed`` at ``spacing_mm``."""
+    old_size, old_sp, origin = fixed.GetSize(), fixed.GetSpacing(), fixed.GetOrigin()
+    new_sp = [float(spacing_mm)] * fixed.GetDimension()
+    new_size = [max(1, int(round(sz * sp / nsp))) for sz, sp, nsp in zip(old_size, old_sp, new_sp)]
+    center = [o + 0.5 * (sz - 1) * sp for o, sz, sp in zip(origin, old_size, old_sp)]
+    grid = sitk.Image(new_size, sitk.sitkFloat32)
+    grid.SetSpacing(new_sp)
+    grid.SetOrigin([c - 0.5 * (sz - 1) * nsp for c, sz, nsp in zip(center, new_size, new_sp)])
+    grid.SetDirection(fixed.GetDirection())
+    return grid
+
+
+def warp_to_fixed_space(
+    moving: sitk.Image,
+    fixed: sitk.Image,
+    transform: sitk.Transform,
+    spacing_mm: float | None = None,
+    anti_alias: bool = True,
+    sigma_factor: float = 0.5,
+) -> sitk.Image:
+    """Resample a (full-resolution) PLI image into MRI space with any transform (linear, B-Spline or SyN).
+
+    The output grid is the MRI grid (``spacing_mm=None``) or a finer grid over the same MRI field of view.
+    When the output spacing is coarser than the input, the input is low-pass filtered first with the same
+    anti-aliasing rule as the subsampling pyramid (``sigma = sigma_factor * sqrt(out_sp^2 - in_sp^2)``).
+    """
+    reference = fixed if spacing_mm is None else fixed_space_grid(fixed, spacing_mm)
+    working = sitk.Cast(moving, sitk.sitkFloat32)
+    if anti_alias:
+        sigmas = [
+            sigma_factor * math.sqrt(max(0.0, out_sp**2 - in_sp**2))
+            for out_sp, in_sp in zip(reference.GetSpacing(), moving.GetSpacing())
+        ]
+        if max(sigmas) > 0.0:
+            working = sitk.SmoothingRecursiveGaussian(working, sigmas)
+    return sitk.Resample(working, reference, transform, sitk.sitkLinear, 0.0, sitk.sitkFloat32)
 
 
 def transform_to_displacement(transform: sitk.Transform, reference: sitk.Image) -> sitk.Image:
