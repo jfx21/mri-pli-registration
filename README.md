@@ -22,19 +22,19 @@ mri-pli-registration/
 │   ├── 02_preprocess.ipynb       # Task 2: Preprocessing & physical coordinate frame
 │   ├── 03_subsample.ipynb        # Task 3: PLI subsampling pyramid
 │   ├── 04_baseline_reg.ipynb     # Task 4: POC baseline registration — Rigid + Affine, handoff audit
-│   ├── 05_deformable.ipynb       # Task 5: Deformable registration & cross-modal metrics (upcoming)
+│   ├── 05_deformable.ipynb       # Task 5: Deformable registration (B-Spline, SyN) & cross-modal metrics
 │   ├── 06_validate.ipynb         # Task 6: Landmark & boundary validation (upcoming)
 │   ├── 07_sensitivity.ipynb      # Task 7: Subsampling & initialization sensitivity (upcoming)
 │   └── 08_visualize.ipynb        # Task 8: Visual evaluation & failure cases (upcoming)
 ├── results/
 │   ├── figures/                  # Overview plots, QC checks, overlays, checkerboards, contours
-│   ├── metrics/                  # Physical-space audit (Task 4B) and validation tables (TRE, DSC, HD95, ASD)
+│   ├── metrics/                  # Physical-space audit (4B), deformable metrics (5), validation tables (TRE, DSC, HD95, ASD)
 │   └── transforms/               # Estimated Rigid, Affine, and deformable transforms (ignored by Git)
 ├── src/
 │   ├── explore/                  # Task 1 helpers: loaders, intensity stats, plotting, contract
 │   ├── preprocess/               # Task 2 helpers: MRI/PLI preprocessing, 2D physical frame, QC
 │   ├── subsample/                # Task 3 helpers: anti-aliased PLI downsampling & contract QC
-│   ├── registration/             # Tasks 4–5 helpers: Rigid, Affine, physical-space audit, deformable pipelines
+│   ├── registration/             # Tasks 4–5 helpers: Rigid, Affine, physical-space audit, B-Spline, SyN, MI/NMI/NCC metrics
 │   ├── validation/               # Tasks 6–7 helpers: TRE, DSC, HD95, ASD, sensitivity (upcoming)
 │   └── visualization/            # Task 8 helpers: overlays, checkerboards, contours (upcoming)
 ├── metadata_contract.json        # Shared pipeline configuration and artifact registry
@@ -72,7 +72,8 @@ Run notebooks sequentially from `notebooks/`:
 2. `02_preprocess.ipynb` — extracts and normalizes MRI slice `z = 5` and full-resolution PLI into a shared centered 2D physical frame (`data/processed/`), saves QC check, and updates `metadata_contract.json`.
 3. `03_subsample.ipynb` — generates anti-aliased subsampled PLI levels (`100x`, `50x`, `25x`) in `data/subsampled/`, saves pyramid QC, and updates `metadata_contract.json`.
 4. `04_baseline_reg.ipynb` — runs Rigid (`Euler2DTransform`) and Affine (`AffineTransform(2)`) registration using SimpleITK and Mattes Mutual Information, applies the physical transform to full-resolution PLI, saves transforms and POC overlay check, and updates `metadata_contract.json`. All registration hyperparameters are read from `baseline_registration.parameters` in the contract; section 6 runs the Task 4B physical-space audit and saves `results/metrics/sample1_physical_space_audit.csv` (the notebook stops if any check fails).
-5. `05_deformable.ipynb` through `08_visualize.ipynb` — read their inputs and metadata from `metadata_contract.json`. See [`POC.md`](POC.md) for current task status and acceptance criteria.
+5. `05_deformable.ipynb` — refines the Affine baseline with B-Spline (SimpleITK) and SyN (ANTsPy), scores Identity / Rigid / Affine / B-Spline / SyN with MI, NMI, NCC and Mattes MI (`results/metrics/sample1_deformable_metrics.csv`), checks topology (Jacobian) and full-resolution mapping, saves overlay and deformation-field figures and the transforms, and fills the `deformable_registration` block of `metadata_contract.json` (hyperparameters in `deformable_registration.parameters`).
+6. `06_validate.ipynb` through `08_visualize.ipynb` — read their inputs and metadata from `metadata_contract.json`. See [`POC.md`](POC.md) for current task status and acceptance criteria.
 
 ## Git Workflow
 
