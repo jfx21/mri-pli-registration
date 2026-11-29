@@ -1,6 +1,13 @@
 """Task 6 validation package: landmark protocol and I/O, target registration error, overlap metrics, figures, contract update; Task 7 sensitivity runner."""
 
 from .contract import update_validation_contract
+from .experiments import (
+    SCORE_COLUMNS,
+    affine_iteration_configs,
+    ranking_table,
+    repeatability_configs,
+    repeatability_summary,
+)
 from .landmarks import (
     LANDMARK_COLUMNS,
     LANDMARK_PROTOCOL,
@@ -48,7 +55,9 @@ __all__ = [
     "Perturbation",
     "RELIABILITY_EDGE",
     "RELIABILITY_POINT",
+    "SCORE_COLUMNS",
     "SECONDARY_RATER",
+    "affine_iteration_configs",
     "build_context",
     "compare_overlap",
     "compare_tre",
@@ -61,7 +70,10 @@ __all__ = [
     "paired_landmarks",
     "perturb_moving",
     "protocol_frame",
+    "ranking_table",
     "read_landmark_file",
+    "repeatability_configs",
+    "repeatability_summary",
     "run_experiment",
     "run_experiments",
     "save_landmark_figure",
