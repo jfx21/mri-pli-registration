@@ -104,6 +104,8 @@ def mattes_mutual_information(
     """SimpleITK Mattes MI (as minimized by the registration; lower is better) for one transform.
 
     ``moving`` is the original moving image (any grid); the transform maps fixed -> moving physical points.
+    The transform is passed as the fixed moving-initial transform with an identity optimizable transform, so
+    composites containing a ``DisplacementFieldTransform`` (ANTs SyN) are evaluated like linear transforms.
     """
     reg = sitk.ImageRegistrationMethod()
     reg.SetMetricAsMattesMutualInformation(numberOfHistogramBins=int(number_of_histogram_bins))
@@ -111,7 +113,8 @@ def mattes_mutual_information(
     reg.SetInterpolator(sitk.sitkLinear)
     if fixed_mask is not None:
         reg.SetMetricFixedMask(sitk.Cast(fixed_mask, sitk.sitkUInt8))
-    reg.SetInitialTransform(transform, inPlace=False)
+    reg.SetMovingInitialTransform(transform)
+    reg.SetInitialTransform(sitk.TranslationTransform(fixed.GetDimension()), inPlace=False)
     return float(reg.MetricEvaluate(sitk.Cast(fixed, sitk.sitkFloat32), sitk.Cast(moving, sitk.sitkFloat32)))
 
 

@@ -27,7 +27,9 @@ from .deformable import (
     bspline_mesh_size,
     deformation_statistics,
     register_bspline,
+    register_syn,
     resolve_deformable_parameters,
+    sitk_to_ants,
     transform_to_displacement,
 )
 from .metrics import (
@@ -63,6 +65,7 @@ __all__ = [
     "register_affine",
     "register_bspline",
     "register_rigid",
+    "register_syn",
     "resample_fixed_to_moving",
     "resample_moving_to_fixed",
     "resolve_baseline_parameters",
@@ -71,6 +74,7 @@ __all__ = [
     "save_audit_table",
     "save_poc_overlay_figure",
     "save_transform",
+    "sitk_to_ants",
     "transform_to_displacement",
     "update_baseline_registration_contract",
     "update_physical_audit_contract",

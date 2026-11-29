@@ -2,6 +2,8 @@
 
 * ``register_bspline`` - SimpleITK free-form B-Spline (Mattes MI, gradient descent with line search,
   multi-resolution mesh refinement)
+* ``register_syn``     - ANTsPy symmetric diffeomorphic SyN (``SyNOnly``, Mattes MI); the ANTs displacement
+  field is converted to a SimpleITK ``DisplacementFieldTransform`` so both methods share one transform API
 
 The deformable stage is always estimated on top of the fixed Affine transform
 (``SetMovingInitialTransform``), so the returned transform is a composite
@@ -11,8 +13,11 @@ applied to any PLI resolution level (including full resolution) exactly like the
 
 from __future__ import annotations
 
+import tempfile
+from pathlib import Path
 from typing import Any
 
+import ants
 import numpy as np
 import SimpleITK as sitk
 
@@ -47,6 +52,16 @@ DEFAULT_DEFORMABLE_PARAMETERS: dict[str, Any] = {
         "convergence_minimum_value": 1e-4,
         "convergence_window_size": 5,
     },
+    "syn": {
+        "type_of_transform": "SyNOnly",  # deformable stage only; the Affine baseline is the initial transform
+        "syn_metric": "mattes",
+        "syn_sampling": 32,  # number of histogram bins for Mattes MI
+        "grad_step": 0.2,
+        "flow_sigma": 3.0,  # update-field smoothing (voxels)
+        "total_sigma": 0.0,  # total-field smoothing (voxels)
+        "reg_iterations": [40, 20, 10],  # one entry per level (coarse -> full resolution)
+        "random_seed": 42,
+    },
 }
 
 
@@ -80,10 +95,30 @@ def _validate_bspline(cfg: dict[str, Any]) -> None:
         raise ValueError("bspline: mesh_scale_factors must be >= 1.")
 
 
+def _validate_syn(cfg: dict[str, Any]) -> None:
+    expected = set(DEFAULT_DEFORMABLE_PARAMETERS["syn"])
+    if set(cfg) != expected:
+        raise KeyError(
+            f"syn: parameter keys differ from defaults "
+            f"(missing={sorted(expected - set(cfg))}, unknown={sorted(set(cfg) - expected)})."
+        )
+    if cfg["type_of_transform"] != "SyNOnly":
+        raise ValueError("syn: type_of_transform must be 'SyNOnly' (the linear part comes from the Affine baseline).")
+    if cfg["syn_metric"] not in ("mattes", "CC", "meansquares", "demons"):
+        raise ValueError("syn: syn_metric must be one of ['CC', 'demons', 'mattes', 'meansquares'].")
+    if not cfg["reg_iterations"] or any(int(v) < 0 for v in cfg["reg_iterations"]):
+        raise ValueError("syn: reg_iterations must be a non-empty list of non-negative integers.")
+    if float(cfg["grad_step"]) <= 0.0:
+        raise ValueError("syn: grad_step must be > 0.")
+    if float(cfg["flow_sigma"]) < 0.0 or float(cfg["total_sigma"]) < 0.0:
+        raise ValueError("syn: flow_sigma and total_sigma must be >= 0.")
+
+
 def resolve_deformable_parameters(overrides: dict[str, Any] | None = None) -> dict[str, Any]:
     """Return the full deformable parameter set: defaults deep-merged with validated overrides."""
     params = _merge_checked(DEFAULT_DEFORMABLE_PARAMETERS, overrides or {}, "")
     _validate_bspline(params["bspline"])
+    _validate_syn(params["syn"])
     return params
 
 
@@ -151,6 +186,67 @@ def register_bspline(
     composite.AddTransform(initial_transform)
     composite.AddTransform(bspline_init)  # applied first (ITK composite: last added is applied first)
     return composite, history, stop_condition
+
+
+def sitk_to_ants(img: sitk.Image) -> ants.ANTsImage:
+    """Convert a 2D SimpleITK image to ANTsPy with identical physical geometry (origin, spacing, direction)."""
+    arr = sitk.GetArrayFromImage(sitk.Cast(img, sitk.sitkFloat32)).T.copy()  # sitk [y, x] -> ants [x, y]
+    dim = img.GetDimension()
+    return ants.from_numpy(
+        arr,
+        origin=list(img.GetOrigin()),
+        spacing=list(img.GetSpacing()),
+        direction=np.array(img.GetDirection()).reshape(dim, dim),
+    )
+
+
+def register_syn(
+    fixed: sitk.Image,
+    moving: sitk.Image,
+    initial_transform: sitk.Transform,
+    fixed_mask: sitk.Image | None = None,
+    params: dict[str, Any] | None = None,
+) -> tuple[sitk.CompositeTransform, sitk.Image]:
+    """Run ANTsPy SyN on top of a fixed (Affine) initial transform.
+
+    ``params`` is ``resolve_deformable_parameters(...)["syn"]`` (defaults when None).
+    Returns ``(composite, displacement_field)``: ``composite`` applies the SyN displacement field first and then
+    ``initial_transform`` (fixed MRI point -> moving PLI point); ``displacement_field`` is the forward SyN warp
+    (vector image on the fixed grid, mm) for saving as ``.nii.gz``.
+    """
+    cfg = params if params is not None else resolve_deformable_parameters()["syn"]
+    _validate_syn(cfg)
+
+    with tempfile.TemporaryDirectory(prefix="ants_syn_") as tmp:
+        tmp_dir = Path(tmp)
+        init_path = tmp_dir / "initial_affine.mat"
+        sitk.WriteTransform(initial_transform, str(init_path))
+        result = ants.registration(
+            fixed=sitk_to_ants(fixed),
+            moving=sitk_to_ants(moving),
+            type_of_transform=cfg["type_of_transform"],
+            initial_transform=[str(init_path)],
+            mask=sitk_to_ants(fixed_mask) if fixed_mask is not None else None,
+            grad_step=float(cfg["grad_step"]),
+            flow_sigma=float(cfg["flow_sigma"]),
+            total_sigma=float(cfg["total_sigma"]),
+            syn_metric=cfg["syn_metric"],
+            syn_sampling=int(cfg["syn_sampling"]),
+            reg_iterations=tuple(int(v) for v in cfg["reg_iterations"]),
+            random_seed=int(cfg["random_seed"]),
+            outprefix=str(tmp_dir / "syn_"),
+            verbose=False,
+        )
+        warp_files = [f for f in result["fwdtransforms"] if f.endswith("Warp.nii.gz")]
+        if len(warp_files) != 1:
+            raise RuntimeError(f"Expected exactly one forward SyN warp, got {result['fwdtransforms']}.")
+        field = sitk.ReadImage(warp_files[0], sitk.sitkVectorFloat64)
+
+    composite = sitk.CompositeTransform(2)
+    composite.AddTransform(initial_transform)
+    # DisplacementFieldTransform takes ownership of (and empties) its input image, so pass a copy.
+    composite.AddTransform(sitk.DisplacementFieldTransform(sitk.Image(field)))  # applied first
+    return composite, field
 
 
 def transform_to_displacement(transform: sitk.Transform, reference: sitk.Image) -> sitk.Image:
