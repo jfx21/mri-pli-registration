@@ -1,8 +1,11 @@
-# Dane obrazowe i wyniki ciężkie
+# Heavy imaging data and generated transforms
 data/raw/*
 data/processed/*
 data/subsampled/*
 results/transforms/*
+
+# Tracked exceptions
+!data/raw/DATA_SOURCE.md
 !data/**/.gitkeep
 !results/**/.gitkeep
 
