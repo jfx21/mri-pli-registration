@@ -4,8 +4,8 @@
   "anatomical_region": "corpus_callosum",
   "registration_library": "SimpleITK_or_ANTsPy",
   "dataset": {
-    "mri_raw_path": "data/raw/sample1/MRI/DiffusionTensor/dti_S0.nii.gz",
-    "pli_raw_path": "data/raw/sample1/PLI/Transmittance/Transmittance_09.tif",
+    "mri_raw_path": "data/raw/sample1/MRI/DiffusionTensor/dti_FA.nii.gz",
+    "pli_raw_path": "data/raw/sample1/PLI/Retardance/Retardance_09.tif",
     "pli_selected_channel": "retardance",
     "mri_spacing_mm": [
       0.4,
