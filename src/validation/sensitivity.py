@@ -3,9 +3,15 @@
 One experiment = Rigid -> Affine -> (B-Spline, SyN) with one change relative to the default pipeline:
 
 * PLI subsampling level used as the moving image (``level``)
-* an initial misalignment of the moving PLI (``perturbation``: rotation about the image center + translation)
+* a wrong starting pose for the Rigid stage (``perturbation``: extra rotation + translation added to the centered
+  initializer; the images themselves are not modified)
 * registration hyperparameters (``baseline_overrides`` / ``deformable_overrides``, validated like in Tasks 4B / 5)
 * the number of threads (``threads``), to measure or remove multithreading run-to-run noise
+* a numerically negligible start-pose jitter (``jitter``: seed of a ~1e-6 deg / mm offset), to sample the spread of
+  results caused by the optimizer's sensitivity to bit-level differences (each setting is run as a small ensemble)
+
+A stage that raises (e.g. no image overlap after a bad start) is recorded as failed (NaN scores) and the stages that
+depend on it are skipped, so one failure never stops an experiment series.
 
 Every method is scored with the Task 6 measures that the optimizers did not maximize (landmark TRE for both raters,
 corpus callosum Dice / ASSD), plus the optimizer's own final metric, iterations, stop condition and runtime.
@@ -22,6 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterator
 
+import numpy as np
 import pandas as pd
 import SimpleITK as sitk
 
@@ -30,6 +37,7 @@ from src.registration import (
     fixed_space_grid,
     register_affine,
     register_bspline,
+    initial_rigid_transform,
     register_rigid,
     register_syn,
     resolve_baseline_parameters,
@@ -45,7 +53,7 @@ METHODS = ("rigid", "affine", "bspline", "syn")
 
 @dataclass(frozen=True)
 class Perturbation:
-    """Initial misalignment applied to the moving PLI before registration (rotation about the PLI center)."""
+    """Offset added to the Rigid starting pose (rotation about the initializer center, translation in mm)."""
 
     rotation_deg: float = 0.0
     tx_mm: float = 0.0
@@ -72,6 +80,7 @@ class ExperimentConfig:
     deformable_overrides: dict[str, Any] = field(default_factory=dict)
     deformable_methods: tuple[str, ...] = ("bspline", "syn")
     threads: int | None = None  # None = library default (all cores)
+    jitter: int | None = None  # seed of a negligible start-pose offset (None = exact start)
 
 
 @dataclass
@@ -148,38 +157,34 @@ def fix_ants_threads(threads: int = 1) -> None:
     os.environ["ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"] = str(int(threads))
 
 
-def perturbation_transform(moving: sitk.Image, perturbation: Perturbation) -> sitk.Euler2DTransform:
-    """Euler transform P (about the moving image center) used to misalign the moving image."""
-    (ox, oy), (sx, sy), (nx, ny) = moving.GetOrigin(), moving.GetSpacing(), moving.GetSize()
-    center = (ox + 0.5 * (nx - 1) * sx, oy + 0.5 * (ny - 1) * sy)
-    return sitk.Euler2DTransform(center, math.radians(perturbation.rotation_deg), (perturbation.tx_mm, perturbation.ty_mm))
+def perturbed_start(fixed: sitk.Image, moving: sitk.Image, rigid_params: dict[str, Any], perturbation: Perturbation) -> sitk.Euler2DTransform:
+    """Centered Rigid start pose with ``perturbation`` added (angle and translation offsets)."""
+    start = initial_rigid_transform(fixed, moving, rigid_params)
+    tx, ty = start.GetTranslation()
+    return sitk.Euler2DTransform(
+        start.GetCenter(),
+        start.GetAngle() + math.radians(perturbation.rotation_deg),
+        (tx + perturbation.tx_mm, ty + perturbation.ty_mm),
+    )
 
 
-def perturb_moving(moving: sitk.Image, perturbation: Perturbation, padding: float = 0.25) -> tuple[sitk.Image, sitk.Transform]:
-    """Misaligned copy of ``moving`` on a padded grid, and the transform P with ``perturbed(y) = moving(P(y))``.
-
-    A registration T found on the perturbed image maps MRI points to perturbed-PLI points, so ``P o T`` maps them
-    to the original PLI frame in which the landmarks live. The grid is padded so rotated tissue is not cut off.
-    """
-    p_tx = perturbation_transform(moving, perturbation)
-    size = [n + 2 * int(round(n * padding)) for n in moving.GetSize()]  # same pad on both sides: grids stay aligned
-    (ox, oy), (sx, sy), (nx, ny) = moving.GetOrigin(), moving.GetSpacing(), moving.GetSize()
-    center = (ox + 0.5 * (nx - 1) * sx, oy + 0.5 * (ny - 1) * sy)
-    reference = sitk.Image(size, sitk.sitkFloat32)
-    reference.SetSpacing(moving.GetSpacing())
-    reference.SetDirection(moving.GetDirection())
-    reference.SetOrigin((center[0] - 0.5 * (size[0] - 1) * sx, center[1] - 0.5 * (size[1] - 1) * sy))
-    perturbed = sitk.Resample(sitk.Cast(moving, sitk.sitkFloat32), reference, p_tx, sitk.sitkLinear, 0.0, sitk.sitkFloat32)
-    return perturbed, p_tx
+JITTER_SCALE = 1e-6  # deg for rotation, mm for translation: physically negligible
 
 
-def _compose_with_perturbation(transform: sitk.Transform, p_tx: sitk.Transform | None) -> sitk.Transform:
-    if p_tx is None:
-        return transform
-    composite = sitk.CompositeTransform(2)
-    composite.AddTransform(p_tx)  # applied last
-    composite.AddTransform(transform)  # applied first
-    return composite
+def jitter_offsets(seed: int) -> Perturbation:
+    """Deterministic negligible start offset for ensemble member ``seed``."""
+    rng = np.random.default_rng(10_000 + int(seed))
+    r, tx, ty = rng.uniform(-JITTER_SCALE, JITTER_SCALE, size=3)
+    return Perturbation(float(r), float(tx), float(ty))
+
+
+def effective_perturbation(cfg: "ExperimentConfig") -> Perturbation:
+    """The configured perturbation plus the jitter offset (if any)."""
+    if cfg.jitter is None:
+        return cfg.perturbation
+    j = jitter_offsets(cfg.jitter)
+    p = cfg.perturbation
+    return Perturbation(p.rotation_deg + j.rotation_deg, p.tx_mm + j.tx_mm, p.ty_mm + j.ty_mm)
 
 
 def _short_stop(stop: str) -> str:
@@ -188,65 +193,88 @@ def _short_stop(stop: str) -> str:
 
 
 def run_experiment(ctx: EvaluationContext, cfg: ExperimentConfig) -> pd.DataFrame:
-    """Run one configuration and return one row per method with all scores."""
+    """Run one configuration and return one row per method with all scores (NaN scores for failed stages)."""
     base = resolve_baseline_parameters(cfg.baseline_overrides)
     defo = resolve_deformable_parameters(cfg.deformable_overrides)
     unknown = set(cfg.deformable_methods) - {"bspline", "syn"}
     if unknown:
         raise ValueError(f"Unknown deformable methods: {sorted(unknown)}.")
     moving = ctx.pli_levels[cfg.level]
-    p_tx = None
-    if not cfg.perturbation.is_identity:
-        moving, p_tx = perturb_moving(moving, cfg.perturbation)
+    pert = effective_perturbation(cfg)
+    start = None if pert.is_identity else perturbed_start(ctx.mri, moving, base["rigid"], pert)
     mask = ctx.mri_mask if base["use_fixed_mask"] else None
     dmask = ctx.mri_mask if defo["use_fixed_mask"] else None
 
+    def stage(fn) -> dict[str, Any]:
+        t0 = time.perf_counter()
+        try:
+            tx, history, stop = fn()
+            return {"transform": tx, "final_metric": history[-1] if history else float("nan"), "iterations": len(history),
+                    "stop": _short_stop(stop), "runtime_s": time.perf_counter() - t0, "failed": False}
+        except RuntimeError as exc:
+            msg = str(exc).strip().splitlines()[-1][:80]
+            return {"transform": None, "final_metric": float("nan"), "iterations": 0, "stop": f"FAILED: {msg}",
+                    "runtime_s": time.perf_counter() - t0, "failed": True}
+
+    def skipped(reason: str) -> dict[str, Any]:
+        return {"transform": None, "final_metric": float("nan"), "iterations": 0, "stop": f"SKIPPED: {reason}",
+                "runtime_s": 0.0, "failed": True}
+
     results: dict[str, dict[str, Any]] = {}
     with thread_limit(cfg.threads):
-        t0 = time.perf_counter()
-        rigid, h_r, s_r = register_rigid(ctx.mri, moving, fixed_mask=mask, params=base["rigid"])
-        results["rigid"] = {"transform": rigid, "final_metric": h_r[-1], "iterations": len(h_r), "stop": s_r,
-                            "runtime_s": time.perf_counter() - t0}
-        t0 = time.perf_counter()
-        affine, h_a, s_a = register_affine(ctx.mri, moving, rigid, fixed_mask=mask, params=base["affine"])
-        results["affine"] = {"transform": affine, "final_metric": h_a[-1], "iterations": len(h_a), "stop": s_a,
-                             "runtime_s": time.perf_counter() - t0}
+        results["rigid"] = stage(lambda: register_rigid(ctx.mri, moving, fixed_mask=mask, params=base["rigid"], initial_transform=start))
+        rigid = results["rigid"]["transform"]
+        results["affine"] = (
+            stage(lambda: register_affine(ctx.mri, moving, rigid, fixed_mask=mask, params=base["affine"]))
+            if rigid is not None else skipped("rigid failed")
+        )
+        affine = results["affine"]["transform"]
         if "bspline" in cfg.deformable_methods:
-            t0 = time.perf_counter()
-            bsp, h_b, s_b = register_bspline(ctx.mri, moving, affine, fixed_mask=dmask, params=defo["bspline"])
-            results["bspline"] = {"transform": bsp, "final_metric": h_b[-1], "iterations": len(h_b), "stop": s_b,
-                                  "runtime_s": time.perf_counter() - t0}
+            results["bspline"] = (
+                stage(lambda: register_bspline(ctx.mri, moving, affine, fixed_mask=dmask, params=defo["bspline"]))
+                if affine is not None else skipped("affine failed")
+            )
         if "syn" in cfg.deformable_methods:
-            t0 = time.perf_counter()
-            syn, _ = register_syn(ctx.mri, moving, affine, fixed_mask=dmask, params=defo["syn"])
-            results["syn"] = {"transform": syn, "final_metric": float("nan"), "iterations": sum(defo["syn"]["reg_iterations"]),
-                              "stop": "fixed iteration schedule", "runtime_s": time.perf_counter() - t0}
+            def _syn():
+                tx, _ = register_syn(ctx.mri, moving, affine, fixed_mask=dmask, params=defo["syn"])
+                return tx, [], "fixed iteration schedule"
+            results["syn"] = stage(_syn) if affine is not None else skipped("affine failed")
+            if not results["syn"]["failed"]:
+                results["syn"]["iterations"] = int(sum(defo["syn"]["reg_iterations"]))
 
-    eval_tx = {m: _compose_with_perturbation(r["transform"], p_tx) for m, r in results.items()}
-    overlap = compare_overlap(ctx.mri_seg, ctx.mri_mask, ctx.pli_seg, ctx.pli_eval, eval_tx, ctx.overlap_grid).set_index("method")
+    eval_tx = {m: r["transform"] for m, r in results.items() if r["transform"] is not None}
+    overlap = (
+        compare_overlap(ctx.mri_seg, ctx.mri_mask, ctx.pli_seg, ctx.pli_eval, eval_tx, ctx.overlap_grid).set_index("method")
+        if eval_tx else pd.DataFrame()
+    )
 
     rows = []
     for method, r in results.items():
         row: dict[str, Any] = {
             "experiment": cfg.experiment,
             "label": cfg.label,
+            "jitter": -1 if cfg.jitter is None else int(cfg.jitter),
             "level": cfg.level,
             "rotation_deg": cfg.perturbation.rotation_deg,
             "tx_mm": cfg.perturbation.tx_mm,
             "ty_mm": cfg.perturbation.ty_mm,
             "threads": cfg.threads if cfg.threads is not None else 0,
             "method": method,
+            "failed": bool(r["failed"]),
         }
         for rater, pairs in ctx.pairs.items():
+            if r["failed"]:
+                row[f"tre_point_{rater}_mm"] = row[f"tre_all_{rater}_mm"] = float("nan")
+                continue
             tre = landmark_tre(pairs, eval_tx[method])
             row[f"tre_point_{rater}_mm"] = float(tre.loc[tre["reliability"] == RELIABILITY_POINT, "tre_mm"].mean())
             row[f"tre_all_{rater}_mm"] = float(tre["tre_mm"].mean())
         row["tre_point_mean_mm"] = 0.5 * (row[f"tre_point_{PRIMARY_RATER}_mm"] + row[f"tre_point_{SECONDARY_RATER}_mm"])
-        row["dice"] = float(overlap.loc[method, "dice"])
-        row["assd_mm"] = float(overlap.loc[method, "assd_mm"])
+        row["dice"] = float(overlap.loc[method, "dice"]) if method in overlap.index else float("nan")
+        row["assd_mm"] = float(overlap.loc[method, "assd_mm"]) if method in overlap.index else float("nan")
         row["final_metric"] = float(r["final_metric"])
         row["iterations"] = int(r["iterations"])
-        row["stop"] = _short_stop(r["stop"])
+        row["stop"] = r["stop"]
         row["runtime_s"] = float(r["runtime_s"])
         rows.append(row)
     return pd.DataFrame(rows)

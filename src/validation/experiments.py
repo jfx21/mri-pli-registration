@@ -1,14 +1,21 @@
 """Task 7 experiment definitions (lists of ``ExperimentConfig``) and result summaries.
 
-* A - repeatability (multithreaded vs single-threaded) and the Affine iteration limit
+Single registrations are not representative: a physically negligible change of the start pose (~1e-6 deg / mm) can
+move the result by tenths of a millimeter of TRE. Every setting in B-D is therefore run as a jitter ensemble
+(``with_jitter``) and summarized by its median and range; A3 measures that noise band for the default pipeline.
+
+* A - repeatability (multithreaded vs single-threaded), the Affine iteration limit, and the start-jitter noise band
 * B - PLI subsampling level used as the moving image (100x / 50x / 25x)
+* C - wrong Rigid starting pose (rotation / translation offsets) and recovery of the result
 """
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pandas as pd
 
-from .sensitivity import ExperimentConfig
+from .sensitivity import ExperimentConfig, Perturbation
 
 SCORE_COLUMNS = ["tre_point_mean_mm", "tre_point_claude_mm", "tre_point_contributor2_mm", "dice", "assd_mm"]
 
@@ -34,9 +41,82 @@ def affine_iteration_configs(iterations: tuple[int, ...] = (300, 1000, 3000)) ->
     ]
 
 
+def with_jitter(configs: list[ExperimentConfig], n: int) -> list[ExperimentConfig]:
+    """Expand every configuration into an ensemble of ``n`` start-jitter members (seeds 0..n-1)."""
+    return [replace(cfg, jitter=k) for cfg in configs for k in range(n)]
+
+
+def jitter_noise_configs(n: int = 20) -> list[ExperimentConfig]:
+    """A3: the default pipeline (single-threaded) under ``n`` negligible start jitters: the noise band of every method."""
+    return with_jitter([ExperimentConfig("A3_start_jitter", label="default", threads=1)], n)
+
+
+def ensemble_summary(results: pd.DataFrame, score: str = "tre_point_mean_mm") -> pd.DataFrame:
+    """Per (experiment, label, method): number of runs / failures and median, quartiles, min, max of ``score``."""
+    grouped = results.groupby(["experiment", "label", "method"], sort=False)
+    out = grouped.agg(
+        n_runs=("failed", "size"),
+        n_failed=("failed", "sum"),
+        median=(score, "median"),
+        q25=(score, lambda v: v.quantile(0.25)),
+        q75=(score, lambda v: v.quantile(0.75)),
+        min=(score, "min"),
+        max=(score, "max"),
+        dice_median=("dice", "median"),
+    ).reset_index()
+    out["n_failed"] = out["n_failed"].astype(int)
+    return out
+
+
+def noise_band(noise_results: pd.DataFrame, score: str = "tre_point_mean_mm") -> pd.DataFrame:
+    """Per method: min / median / max of ``score`` over the A3 start-jitter runs."""
+    return noise_results.groupby("method")[score].agg(["min", "median", "max"]).rename(
+        columns={"min": "band_min", "median": "band_median", "max": "band_max"}
+    )
+
+
 def resolution_configs(levels: tuple[str, ...] = ("low_mri_matched", "medium", "high")) -> list[ExperimentConfig]:
     """B: register each PLI subsampling level (single-threaded, so only the level changes)."""
     return [ExperimentConfig("B_resolution", label=level, level=level, threads=1) for level in levels]
+
+
+def perturbation_configs(
+    rotations_deg: tuple[float, ...] = (5.0, 10.0, 15.0, 20.0),
+    translations_mm: tuple[float, ...] = (1.0, 2.0, 4.0),
+    combined: tuple[tuple[float, float, float], ...] = ((5.0, 1.0, 1.0), (10.0, 2.0, -2.0), (-10.0, -2.0, 2.0), (15.0, 3.0, 3.0)),
+) -> list[ExperimentConfig]:
+    """C: start-pose offsets: rotations (both signs), translations along +-x / +-y, and combined offsets."""
+    perts = []
+    perts += [Perturbation(sign * r, 0.0, 0.0) for r in rotations_deg for sign in (1.0, -1.0)]
+    perts += [Perturbation(0.0, dx * t, dy * t) for t in translations_mm for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+    perts += [Perturbation(*c) for c in combined]
+    configs = []
+    for pert in perts:
+        label = f"rot{pert.rotation_deg:+g}_tx{pert.tx_mm:+g}_ty{pert.ty_mm:+g}"
+        configs.append(ExperimentConfig("C_perturbation", label=label, perturbation=pert, threads=1))
+    return configs
+
+
+def perturbation_summary(results: pd.DataFrame, noise_results: pd.DataFrame, margin_mm: float = 0.05) -> pd.DataFrame:
+    """Per start offset and method: median TRE, change vs the A3 noise median, and the fraction of ensemble runs whose
+    TRE stays inside the A3 noise band (+- ``margin_mm``), i.e. that end where an unperturbed start would.
+    """
+    band = noise_band(noise_results)
+    df = results[results["experiment"] == "C_perturbation"].copy()
+    df = df.join(band, on="method")
+    df["inside_band"] = (~df["failed"]) & df["tre_point_mean_mm"].between(df["band_min"] - margin_mm, df["band_max"] + margin_mm)
+    df["initial_offset_mm"] = (df["tx_mm"] ** 2 + df["ty_mm"] ** 2) ** 0.5
+    out = df.groupby(["label", "method"], sort=False).agg(
+        rotation_deg=("rotation_deg", "first"),
+        offset_mm=("initial_offset_mm", "first"),
+        n_runs=("failed", "size"),
+        n_failed=("failed", "sum"),
+        tre_median_mm=("tre_point_mean_mm", "median"),
+        band_median_mm=("band_median", "first"),
+        fraction_inside_band=("inside_band", "mean"),
+    ).reset_index()
+    out["delta_median_mm"] = out["tre_median_mm"] - out["band_median_mm"]
+    return out
 
 
 def repeatability_summary(results: pd.DataFrame) -> pd.DataFrame:
