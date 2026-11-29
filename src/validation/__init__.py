@@ -1,4 +1,4 @@
-"""Task 6 validation package: landmark protocol and I/O, target registration error (overlap metrics follow)."""
+"""Task 6 validation package: landmark protocol and I/O, target registration error, overlap metrics."""
 
 from .landmarks import (
     LANDMARK_COLUMNS,
@@ -13,6 +13,15 @@ from .landmarks import (
     protocol_frame,
     read_landmark_file,
 )
+from .overlap import (
+    compare_overlap,
+    dice,
+    field_of_view_mask,
+    map_mask,
+    overlap_metrics,
+    segment_bright_structure,
+    surface_distances,
+)
 from .tre import compare_tre, landmark_tre, summarize_tre
 
 __all__ = [
@@ -23,11 +32,18 @@ __all__ = [
     "RELIABILITY_EDGE",
     "RELIABILITY_POINT",
     "SECONDARY_RATER",
+    "compare_overlap",
     "compare_tre",
+    "dice",
+    "field_of_view_mask",
     "inter_rater_distances",
     "landmark_tre",
+    "map_mask",
+    "overlap_metrics",
     "paired_landmarks",
     "protocol_frame",
     "read_landmark_file",
+    "segment_bright_structure",
     "summarize_tre",
+    "surface_distances",
 ]
