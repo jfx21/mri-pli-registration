@@ -1,0 +1,15 @@
+# Dane obrazowe i wyniki ciężkie
+data/raw/*
+data/processed/*
+data/subsampled/*
+results/transforms/*
+!data/**/.gitkeep
+!results/**/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
