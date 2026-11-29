@@ -22,8 +22,8 @@ This document defines the minimal Proof of Concept (POC) scope, task division ac
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | Oxford Digital Brain Bank exploration, *corpus callosum* sample selection, metadata inspection | Contributor 1 | `notebooks/01_explore.ipynb`, `src/explore/` | [x] Done |
 | **2** | MRI and PLI preprocessing, PLI channel selection, centered 2D physical coordinate frame | Contributor 1 | `notebooks/02_preprocess.ipynb`, `src/preprocess/` | [x] Done |
-| **3** | PLI subsampling to MRI-compatible resolution (minimum 3 resolution levels) | Contributor 1 | `notebooks/03_subsample.ipynb`, `src/subsample/` | [ ] In Progress |
-| **4A** | Baseline Rigid + Affine registration, transform export, `metadata_contract.json` update | Contributor 1 | `notebooks/04_baseline_reg.ipynb`, `src/registration/` | [ ] To Do |
+| **3** | PLI subsampling to MRI-compatible resolution (minimum 3 resolution levels) | Contributor 1 | `notebooks/03_subsample.ipynb`, `src/subsample/` | [x] Done |
+| **4A** | Baseline Rigid + Affine registration, transform export, `metadata_contract.json` update | Contributor 1 | `notebooks/04_baseline_reg.ipynb`, `src/registration/` | [x] Done |
 | **4B** | POC handoff verification, physical space audit, pipeline parameterization | Contributor 2 | `notebooks/04_baseline_reg.ipynb`, `src/registration/` | [ ] Waiting on 4A |
 | **5** | Deformable registration (SyN / B-Spline), cross-modal similarity metric evaluation (MI, NMI, NCC) | Contributor 2 | `notebooks/05_deformable.ipynb`, `src/registration/` | [ ] Pending |
 | **6** | Independent quantitative validation (anatomical landmarks, TRE, Dice, HD95, ASD) | Contributor 2 | `notebooks/06_validate.ipynb`, `src/validation/` | [ ] Pending |
@@ -66,12 +66,12 @@ All artifacts produced up to Task 4A must adhere to the following rules:
 Task 4A is complete when all of the following conditions are met:
 
 - [x] Selected human *corpus callosum* sample from the Oxford Digital Brain Bank is documented in Section 3 and `data/raw/DATA_SOURCE.md`.
-- [ ] Notebooks `01_explore.ipynb`–`03_subsample.ipynb` deterministically generate all expected files in `data/processed/` and `data/subsampled/`.
-- [ ] At least 3 PLI subsampling levels (`100x`, `50x`, `25x`) are generated for downstream sensitivity analysis.
-- [ ] `notebooks/04_baseline_reg.ipynb` (backed by `src/registration/`) runs end-to-end without errors and performs Rigid + Affine registration using a cross-modal metric (e.g., Mattes Mutual Information).
-- [ ] The resulting transform is successfully applied to the full-resolution PLI image with valid physical alignment (no 90/180-degree flips or scale mismatches).
-- [ ] At least one sanity-check visualization (`results/figures/poc_overlay_check.png`) is saved showing MRI overlaid with registered PLI.
-- [ ] `metadata_contract.json` is populated with relative paths and committed to the repository.
+- [x] Notebooks `01_explore.ipynb`–`03_subsample.ipynb` deterministically generate all expected files in `data/processed/` and `data/subsampled/`.
+- [x] At least 3 PLI subsampling levels (`100x`, `50x`, `25x`) are generated for downstream sensitivity analysis.
+- [x] `notebooks/04_baseline_reg.ipynb` (backed by `src/registration/`) runs end-to-end without errors and performs Rigid + Affine registration using a cross-modal metric (e.g., Mattes Mutual Information).
+- [x] The resulting transform is successfully applied to the full-resolution PLI image with valid physical alignment (no 90/180-degree flips or scale mismatches).
+- [x] At least one sanity-check visualization (`results/figures/poc_overlay_check.png`) is saved showing MRI overlaid with registered PLI.
+- [x] `metadata_contract.json` is populated with relative paths and committed to the repository.
 
 ---
 
