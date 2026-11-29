@@ -33,13 +33,13 @@ This document defines the minimal Proof of Concept (POC) scope, task division ac
 
 | Parameter | MRI | PLI (Original) | PLI (Subsampled - POC Base) |
 | :--- | :--- | :--- | :--- |
-| **Sample / Resource ID** | `TBD` | `TBD` | `TBD` |
-| **Anatomical Region** | Corpus callosum | Corpus callosum | Corpus callosum |
-| **Source Format** | `TBD` | `TBD` | `.nii.gz` |
-| **Dimensions (px / vox)** | `TBD` | `TBD` | `TBD` |
-| **Spatial Spacing (mm)** | `TBD` | `TBD` | `TBD` |
-| **Selected Channel / Contrast** | `TBD` | `TBD` (e.g. transmittance / retardance) | Matches original |
-| **Initial Alignment Status** | `TBD` | `TBD` | Standardized |
+| **Sample / Resource ID** | `sample1` (Mollink et al., 2017) | `sample1` (`*_09.tif`) | `sample1` (`scale_100x`) |
+| **Anatomical Region** | Corpus callosum (coronal slab) | Corpus callosum (section 09/17) | Corpus callosum |
+| **Source Format** | NIfTI (`.nii.gz`) | TIFF (`.tif`) | `.nii.gz` |
+| **Dimensions (px / vox)** | `128 x 96 x 10` (slice `z=5`: `96 x 128` after `rot90`) | `6311 x 10512` | `~63 x 105` |
+| **Spatial Spacing (mm)** | `[0.4, 0.4, 0.4]` | `[0.004, 0.004]` (overrides 72 DPI TIFF tag) | `[0.4, 0.4]` |
+| **Selected Channel / Contrast** | `dti_FA` (primary), `dti_S0` (secondary) | `Retardance` (primary), `Transmittance` (secondary) | Matches original |
+| **Initial Alignment Status** | Oriented via `np.rot90` on axis-2 slice | Matches rotated MRI orientation; no mirror flip | Centered physical 2D origin |
 
 ---
 
@@ -86,5 +86,7 @@ Task 4A is complete when all of the following conditions are met:
 
 | Date | Decision / Risk | Rationale / Mitigation Plan | Author |
 | :--- | :--- | :--- | :--- |
-| `YYYY-MM-DD` | 2D-to-2D (selected MRI slice) vs 2D-to-3D registration | To be decided after inspecting raw geometry in Task 1 | Contributor 1 |
-| `YYYY-MM-DD` | PLI reference channel selection (transmittance vs retardance) | Depends on *corpus callosum* boundary visibility relative to MRI contrast | Contributor 1 |
+| `2026-11-29` | 2D-to-2D registration (`z=5` MRI vs PLI section `09`) | MRI slab has only 10 slices (`4.0 mm`); the 17 PLI sections have varying crop sizes and are not pre-stacked into 3D. | Contributor 1 |
+| `2026-11-29` | Primary pair: `dti_FA` + `Retardance` | `Transmittance_09` has black rectangular stitching borders on a white background; `dti_FA` and `Retardance` share clean dark backgrounds and strong corpus callosum contrast. | Contributor 1 |
+| `2026-11-29` | Override PLI TIFF resolution tag to `0.004 mm` | TIFF header stores a default 72 DPI (`0.3528 mm`), yielding impossible meter-scale dimensions; true spacing is `4 um/px` (exact `100x` ratio to MRI `0.4 mm`). | Contributor 1 |
+| `2026-11-29` | Expected non-linear tissue deformation in upper gyri | Cingulate gyri appear wider/taller in PLI than in MRI due to sectioning distortion; Rigid+Affine covers Task 4 POC, deformable registration required in Task 5. | Contributor 1 |
