@@ -16,7 +16,8 @@ from .figures import (
     DEFAULT_ROIS,
     METHOD_LABELS,
     load_registration_transforms,
-    save_method_comparison,
+    PANEL_KINDS,
+    save_method_panels,
     save_zoom_comparison,
 )
 from .panels import (
@@ -41,6 +42,7 @@ __all__ = [
     "DisplayPair",
     "METHOD_LABELS",
     "MRI_RED",
+    "PANEL_KINDS",
     "PLI_CYAN",
     "checkerboard",
     "checkerboard_mask",
@@ -58,7 +60,7 @@ __all__ = [
     "save_case_overlays",
     "save_fullres_contour_figure",
     "save_landmark_error_figure",
-    "save_method_comparison",
+    "save_method_panels",
     "save_syn_texture_figure",
     "save_zoom_comparison",
     "structure_edges",

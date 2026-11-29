@@ -27,6 +27,7 @@ def save_landmark_error_figure(
     output_path: Path,
     methods: tuple[str, ...] = ("affine", "bspline", "syn"),
     half_width_mm: float = 2.5,
+    reliability: str | None = "point",
 ) -> Path:
     """Grid landmark x method: PLI window (centered on the error vector, wide enough to contain it) with the annotated
     PLI landmark, the mapped MRI landmark and the error vector.
@@ -36,10 +37,12 @@ def save_landmark_error_figure(
     """
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    if reliability is not None:  # by default only the well-defined landmarks (edge landmarks are ambiguous)
+        tre_table = tre_table[tre_table["reliability"] == reliability]
     landmarks = list(dict.fromkeys(tre_table["landmark_id"]))
     arr = normalize(sitk.GetArrayFromImage(pli).astype(np.float32))
     extent = image_extent(pli)
-    fig, axes = plt.subplots(len(landmarks), len(methods), figsize=(3.4 * len(methods), 3.2 * len(landmarks)), squeeze=False)
+    fig, axes = plt.subplots(len(landmarks), len(methods), figsize=(4.6 * len(methods), 4.3 * len(landmarks)), squeeze=False)
     for r, lid in enumerate(landmarks):
         for c, method in enumerate(methods):
             row = tre_table[(tre_table["landmark_id"] == lid) & (tre_table["method"] == method)].iloc[0]
@@ -55,12 +58,12 @@ def save_landmark_error_figure(
             cx, cy = 0.5 * (px + mx), 0.5 * (py + my)
             ax.set_xlim(cx - half, cx + half)
             ax.set_ylim(cy + half, cy - half)
-            ax.tick_params(labelsize=6)
-            ax.set_title(f"{METHOD_LABELS.get(method, method)}: TRE {row['tre_mm']:.2f} mm", fontsize=9)
+            ax.tick_params(labelsize=8)
+            ax.set_title(f"{METHOD_LABELS.get(method, method)}: TRE {row['tre_mm']:.2f} mm", fontsize=12)
             if c == 0:
-                ax.set_ylabel(f"{lid}\n({row['reliability']})", fontsize=9)
-    fig.suptitle("Landmark errors on PLI (yellow x = annotated PLI landmark, circle = MRI landmark mapped by the method, "
-                 "arrow = error)", fontsize=11)
+                ax.set_ylabel(lid, fontsize=12)
+    fig.suptitle("Landmark errors on PLI\nyellow x = annotated PLI landmark, circle = MRI landmark mapped by the method, "
+                 "arrow = error", fontsize=14)
     plt.tight_layout(rect=(0, 0, 1, 0.98))
     fig.savefig(output_path, dpi=100)
     plt.close(fig)
@@ -80,7 +83,7 @@ def save_case_overlays(
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     n_rows = int(np.ceil(len(cases) / n_cols))
-    fig, axes = plt.subplots(n_rows, n_cols, figsize=(6.2 * n_cols, 4.9 * n_rows), squeeze=False)
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=(7.0 * n_cols, 5.2 * n_rows), squeeze=False)
     for ax in axes.ravel():
         ax.axis("off")
     for ax, (name, pair) in zip(axes.ravel(), cases.items()):
@@ -88,10 +91,10 @@ def save_case_overlays(
         ax.imshow(overlay_rgb(pair.mri, pair.pli), extent=pair.extent)
         ax.set_xlim(*xlim)
         ax.set_ylim(*ylim)
-        ax.tick_params(labelsize=6)
-        ax.set_title(name, fontsize=10)
-        ax.set_xlabel(captions.get(name, ""), fontsize=8.5)
-    fig.suptitle(title, fontsize=12)
+        ax.tick_params(labelsize=8)
+        ax.set_title(name, fontsize=13)
+        ax.set_xlabel(captions.get(name, ""), fontsize=11)
+    fig.suptitle(title, fontsize=15)
     plt.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(output_path, dpi=100)
     plt.close(fig)

@@ -46,44 +46,55 @@ def load_registration_transforms(contract: dict[str, Any], repo_root: Path) -> d
     }
 
 
-def _panel_images(pair: DisplayPair, tile_mm: float) -> dict[str, Any]:
-    edges = structure_edges(pair.mri, within=pair.mri_mask)
-    return {
-        "MRI (dti_FA)": (pair.mri, "gray"),
-        "PLI (registered)": (pair.pli, "gray"),
-        "Overlay (red MRI, cyan PLI)": (overlay_rgb(pair.mri, pair.pli), None),
-        f"Checkerboard ({tile_mm:g} mm tiles)": (checkerboard(pair.mri, pair.pli, tile_mm, pair.spacing_mm), "gray"),
-        "MRI edges (red) on PLI": (contour_rgb(pair.pli, edges), None),
-    }
+PANEL_KINDS = {
+    "overlay": "Overlay: red = MRI, cyan = PLI, white = both",
+    "checkerboard": "Checkerboard: alternating MRI / PLI tiles (structures should continue across tile borders)",
+    "edges": "MRI edges (red) drawn on the registered PLI",
+}
 
 
-def save_method_comparison(
+def _render(pair: DisplayPair, kind: str, tile_mm: float, reference: bool = False) -> tuple[np.ndarray, str | None]:
+    """Image for one panel; ``reference`` renders the MRI-only panel of the same kind."""
+    if kind == "overlay":
+        return (pair.mri, "gray") if reference else (overlay_rgb(pair.mri, pair.pli), None)
+    if kind == "checkerboard":
+        return (pair.mri, "gray") if reference else (checkerboard(pair.mri, pair.pli, tile_mm, pair.spacing_mm), "gray")
+    if kind == "edges":
+        edges = structure_edges(pair.mri, within=pair.mri_mask)
+        return contour_rgb(pair.mri if reference else pair.pli, edges), None
+    raise ValueError(f"kind must be one of {sorted(PANEL_KINDS)}.")
+
+
+def save_method_panels(
     pairs: dict[str, DisplayPair],
+    kind: str,
     output_path: Path,
     tile_mm: float = 3.0,
     xlim: tuple[float, float] = (-24.0, 22.0),
     ylim: tuple[float, float] = (15.0, -11.0),
+    n_cols: int = 3,
 ) -> Path:
-    """One row per method, columns: MRI | PLI | overlay | checkerboard | MRI edges on PLI."""
+    """One comparison type for all methods: an MRI reference panel followed by one large panel per method."""
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    n_rows = len(pairs)
-    fig, axes = plt.subplots(n_rows, 5, figsize=(22, 3.6 * n_rows), squeeze=False)
-    for r, (method, pair) in enumerate(pairs.items()):
-        for c, (title, (img, cmap)) in enumerate(_panel_images(pair, tile_mm).items()):
-            ax = axes[r, c]
-            ax.imshow(img, cmap=cmap, vmin=0.0, vmax=1.0, extent=pair.extent, interpolation="nearest")
-            ax.set_xlim(*xlim)
-            ax.set_ylim(*ylim)
-            ax.tick_params(labelsize=6)
-            if r == 0:
-                ax.set_title(title, fontsize=10)
-            if c == 0:
-                ax.set_ylabel(METHOD_LABELS.get(method, method), fontsize=11)
-    fig.suptitle("Task 8: MRI vs full-resolution PLI after each registration method (MRI space, 0.1 mm display grid)",
-                 fontsize=12)
-    plt.tight_layout(rect=(0, 0, 1, 0.98))
-    fig.savefig(output_path, dpi=110)
+    first = next(iter(pairs.values()))
+    panels = [("MRI dti_FA (reference)", _render(first, kind, tile_mm, reference=True))]
+    panels += [(METHOD_LABELS.get(m, m), _render(p, kind, tile_mm)) for m, p in pairs.items()]
+    n_rows = int(np.ceil(len(panels) / n_cols))
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=(6.4 * n_cols, 4.6 * n_rows), squeeze=False)
+    for ax in axes.ravel():
+        ax.axis("off")
+    for ax, (title, (img, cmap)) in zip(axes.ravel(), panels):
+        ax.axis("on")
+        ax.imshow(img, cmap=cmap, vmin=0.0, vmax=1.0, extent=first.extent, interpolation="nearest")
+        ax.set_xlim(*xlim)
+        ax.set_ylim(*ylim)
+        ax.set_title(title, fontsize=14)
+        ax.tick_params(labelsize=9)
+        ax.set_xlabel("x [mm]", fontsize=10)
+    fig.suptitle(PANEL_KINDS[kind], fontsize=15)
+    plt.tight_layout(rect=(0, 0, 1, 0.96))
+    fig.savefig(output_path, dpi=100)
     plt.close(fig)
     return output_path
 
@@ -98,23 +109,24 @@ def save_zoom_comparison(
     output_path.parent.mkdir(parents=True, exist_ok=True)
     rois = rois or DEFAULT_ROIS
     n_cols = len(pairs)
-    fig, axes = plt.subplots(2 * len(rois), n_cols, figsize=(4.2 * n_cols, 3.6 * 2 * len(rois)), squeeze=False)
+    fig, axes = plt.subplots(2 * len(rois), n_cols, figsize=(5.6 * n_cols, 4.4 * 2 * len(rois)), squeeze=False)
     for k, (roi_name, (x0, x1, y0, y1)) in enumerate(rois.items()):
         for c, (method, pair) in enumerate(pairs.items()):
-            edges = structure_edges(pair.mri, within=pair.mri_mask)
-            for j, (kind, img) in enumerate((("overlay", overlay_rgb(pair.mri, pair.pli)), ("MRI edges on PLI", contour_rgb(pair.pli, edges)))):
+            for j, kind in enumerate(("overlay", "edges")):
+                img, cmap = _render(pair, kind, 3.0)
                 ax = axes[2 * k + j, c]
-                ax.imshow(img, extent=pair.extent, interpolation="nearest")
+                ax.imshow(img, cmap=cmap, extent=pair.extent, interpolation="nearest")
                 ax.set_xlim(x0, x1)
                 ax.set_ylim(y1, y0)
-                ax.tick_params(labelsize=6)
+                ax.tick_params(labelsize=9)
                 if k == 0 and j == 0:
-                    ax.set_title(METHOD_LABELS.get(method, method), fontsize=10)
+                    ax.set_title(METHOD_LABELS.get(method, method), fontsize=14)
                 if c == 0:
-                    ax.set_ylabel(f"{roi_name}\n{kind}", fontsize=9)
-    fig.suptitle("Task 8: zoomed regions (red = MRI, cyan = PLI / red = MRI edges on PLI)", fontsize=12)
+                    label = "overlay" if kind == "overlay" else "MRI edges on PLI"
+                    ax.set_ylabel(f"{roi_name}\n{label}", fontsize=12)
+    fig.suptitle("Zoomed regions (overlay: red = MRI, cyan = PLI; edges: red = MRI edges on PLI)", fontsize=15)
     plt.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(output_path, dpi=110)
+    fig.savefig(output_path, dpi=100)
     plt.close(fig)
     return output_path
 
