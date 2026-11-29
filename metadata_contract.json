@@ -142,7 +142,59 @@
     "affine_final_metric": -0.495164,
     "physical_audit_path": "results/metrics/sample1_physical_space_audit.csv",
     "physical_audit_passed": true,
-    "physical_audit_n_checks": 109
+    "physical_audit_n_checks": 109,
+    "parameters": {
+      "use_fixed_mask": true,
+      "rigid": {
+        "metric": "MattesMutualInformation",
+        "number_of_histogram_bins": 50,
+        "sampling_strategy": "NONE",
+        "sampling_percentage": 1.0,
+        "sampling_seed": 42,
+        "interpolator": "linear",
+        "optimizer": "RegularStepGradientDescent",
+        "optimizer_scales": "PhysicalShift",
+        "min_step": 0.0001,
+        "relaxation_factor": 0.5,
+        "gradient_magnitude_tolerance": 1e-06,
+        "initializer": "GEOMETRY",
+        "learning_rate": 1.0,
+        "number_of_iterations": 300,
+        "shrink_factors": [
+          4,
+          2,
+          1
+        ],
+        "smoothing_sigmas_mm": [
+          1.6,
+          0.8,
+          0.0
+        ]
+      },
+      "affine": {
+        "metric": "MattesMutualInformation",
+        "number_of_histogram_bins": 50,
+        "sampling_strategy": "NONE",
+        "sampling_percentage": 1.0,
+        "sampling_seed": 42,
+        "interpolator": "linear",
+        "optimizer": "RegularStepGradientDescent",
+        "optimizer_scales": "PhysicalShift",
+        "min_step": 0.0001,
+        "relaxation_factor": 0.5,
+        "gradient_magnitude_tolerance": 1e-06,
+        "learning_rate": 0.5,
+        "number_of_iterations": 300,
+        "shrink_factors": [
+          2,
+          1
+        ],
+        "smoothing_sigmas_mm": [
+          0.8,
+          0.0
+        ]
+      }
+    }
   },
   "validation_and_deformable": {
     "deformable_transform_path": "",

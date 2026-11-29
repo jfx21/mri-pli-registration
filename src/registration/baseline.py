@@ -2,40 +2,142 @@
 
 from __future__ import annotations
 
+import copy
 from pathlib import Path
+from typing import Any
 
 import SimpleITK as sitk
 
+# ---------------------------------------------------------------------------
+# Registration parameters
+# ---------------------------------------------------------------------------
+# Single source of truth for every Rigid / Affine hyperparameter. Defaults reproduce the Task 4A baseline.
+# Overrides (from metadata_contract.json or Task 7 sensitivity runs) are merged on top with
+# ``resolve_baseline_parameters`` and the effective set is written back to the contract.
+
+_STAGE_COMMON: dict[str, Any] = {
+    "metric": "MattesMutualInformation",
+    "number_of_histogram_bins": 50,
+    "sampling_strategy": "NONE",  # NONE | RANDOM | REGULAR
+    "sampling_percentage": 1.0,  # used only when sampling_strategy != NONE
+    "sampling_seed": 42,  # used only when sampling_strategy != NONE
+    "interpolator": "linear",  # linear | nearest | bspline
+    "optimizer": "RegularStepGradientDescent",
+    "optimizer_scales": "PhysicalShift",
+    "min_step": 1e-4,
+    "relaxation_factor": 0.5,
+    "gradient_magnitude_tolerance": 1e-6,
+}
+
+DEFAULT_BASELINE_PARAMETERS: dict[str, Any] = {
+    "use_fixed_mask": True,
+    "rigid": {
+        **_STAGE_COMMON,
+        "initializer": "GEOMETRY",  # GEOMETRY | MOMENTS
+        "learning_rate": 1.0,
+        "number_of_iterations": 300,
+        "shrink_factors": [4, 2, 1],
+        "smoothing_sigmas_mm": [1.6, 0.8, 0.0],
+    },
+    "affine": {
+        **_STAGE_COMMON,
+        "learning_rate": 0.5,
+        "number_of_iterations": 300,
+        "shrink_factors": [2, 1],
+        "smoothing_sigmas_mm": [0.8, 0.0],
+    },
+}
+
+_SAMPLING_STRATEGIES = {
+    "NONE": sitk.ImageRegistrationMethod.NONE,
+    "RANDOM": sitk.ImageRegistrationMethod.RANDOM,
+    "REGULAR": sitk.ImageRegistrationMethod.REGULAR,
+}
+_INTERPOLATORS = {"linear": sitk.sitkLinear, "nearest": sitk.sitkNearestNeighbor, "bspline": sitk.sitkBSpline}
+_INITIALIZERS = {
+    "GEOMETRY": sitk.CenteredTransformInitializerFilter.GEOMETRY,
+    "MOMENTS": sitk.CenteredTransformInitializerFilter.MOMENTS,
+}
+# Recorded for provenance; the baseline implements only these choices.
+_FIXED_CHOICES = {
+    "metric": {"MattesMutualInformation"},
+    "optimizer": {"RegularStepGradientDescent"},
+    "optimizer_scales": {"PhysicalShift"},
+}
+
+
+def _merge_checked(base: dict[str, Any], overrides: dict[str, Any], path: str) -> dict[str, Any]:
+    """Deep-merge overrides into base, rejecting unknown keys (catches typos in contract / sweeps)."""
+    merged = copy.deepcopy(base)
+    for key, value in overrides.items():
+        if key not in base:
+            raise KeyError(f"Unknown registration parameter '{path}{key}'. Allowed: {sorted(base)}")
+        if isinstance(base[key], dict):
+            if not isinstance(value, dict):
+                raise TypeError(f"Registration parameter '{path}{key}' must be a mapping.")
+            merged[key] = _merge_checked(base[key], value, f"{path}{key}.")
+        else:
+            merged[key] = copy.deepcopy(value)
+    return merged
+
+
+def _validate_stage(stage: str, cfg: dict[str, Any]) -> None:
+    """Validate one stage config ('rigid' or 'affine')."""
+    expected_keys = set(DEFAULT_BASELINE_PARAMETERS[stage])
+    if set(cfg) != expected_keys:
+        raise KeyError(
+            f"{stage}: parameter keys differ from defaults "
+            f"(missing={sorted(expected_keys - set(cfg))}, unknown={sorted(set(cfg) - expected_keys)})."
+        )
+    if len(cfg["shrink_factors"]) != len(cfg["smoothing_sigmas_mm"]):
+        raise ValueError(f"{stage}: shrink_factors and smoothing_sigmas_mm must have the same length.")
+    if cfg["sampling_strategy"] not in _SAMPLING_STRATEGIES:
+        raise ValueError(f"{stage}: sampling_strategy must be one of {sorted(_SAMPLING_STRATEGIES)}.")
+    if cfg["interpolator"] not in _INTERPOLATORS:
+        raise ValueError(f"{stage}: interpolator must be one of {sorted(_INTERPOLATORS)}.")
+    if "initializer" in cfg and cfg["initializer"] not in _INITIALIZERS:
+        raise ValueError(f"{stage}: initializer must be one of {sorted(_INITIALIZERS)}.")
+    for key, allowed in _FIXED_CHOICES.items():
+        if cfg[key] not in allowed:
+            raise ValueError(f"{stage}: {key} must be one of {sorted(allowed)} (baseline supports only these).")
+    if not 0.0 < float(cfg["sampling_percentage"]) <= 1.0:
+        raise ValueError(f"{stage}: sampling_percentage must be in (0, 1].")
+
+
+def resolve_baseline_parameters(overrides: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Return the full Rigid/Affine parameter set: defaults deep-merged with validated overrides."""
+    params = _merge_checked(DEFAULT_BASELINE_PARAMETERS, overrides or {}, "")
+    for stage in ("rigid", "affine"):
+        _validate_stage(stage, params[stage])
+    return params
+
 
 def _configure_base_registration(
+    cfg: dict[str, Any],
     fixed_mask: sitk.Image | None = None,
-    number_of_histogram_bins: int = 50,
-    learning_rate: float = 1.0,
-    min_step: float = 1e-4,
-    number_of_iterations: int = 300,
-    shrink_factors: tuple[int, ...] = (4, 2, 1),
-    smoothing_sigmas_mm: tuple[float, ...] = (1.6, 0.8, 0.0),
 ) -> tuple[sitk.ImageRegistrationMethod, list[float]]:
-    """Build a deterministic multi-resolution Mattes MI registration method and metric history list."""
+    """Build a multi-resolution Mattes MI registration method from one stage config, plus a metric history list."""
     reg = sitk.ImageRegistrationMethod()
-    reg.SetMetricAsMattesMutualInformation(numberOfHistogramBins=number_of_histogram_bins)
-    reg.SetMetricSamplingStrategy(reg.NONE)
-    reg.SetInterpolator(sitk.sitkLinear)
+    reg.SetMetricAsMattesMutualInformation(numberOfHistogramBins=int(cfg["number_of_histogram_bins"]))
+    reg.SetMetricSamplingStrategy(_SAMPLING_STRATEGIES[cfg["sampling_strategy"]])
+    if cfg["sampling_strategy"] != "NONE":
+        reg.SetMetricSamplingPercentage(float(cfg["sampling_percentage"]), int(cfg["sampling_seed"]))
+    reg.SetInterpolator(_INTERPOLATORS[cfg["interpolator"]])
 
     if fixed_mask is not None:
         reg.SetMetricFixedMask(sitk.Cast(fixed_mask, sitk.sitkUInt8))
 
     reg.SetOptimizerAsRegularStepGradientDescent(
-        learningRate=learning_rate,
-        minStep=min_step,
-        numberOfIterations=number_of_iterations,
-        relaxationFactor=0.5,
-        gradientMagnitudeTolerance=1e-6,
+        learningRate=float(cfg["learning_rate"]),
+        minStep=float(cfg["min_step"]),
+        numberOfIterations=int(cfg["number_of_iterations"]),
+        relaxationFactor=float(cfg["relaxation_factor"]),
+        gradientMagnitudeTolerance=float(cfg["gradient_magnitude_tolerance"]),
     )
     reg.SetOptimizerScalesFromPhysicalShift()
 
-    reg.SetShrinkFactorsPerLevel(shrinkFactors=list(shrink_factors))
-    reg.SetSmoothingSigmasPerLevel(smoothingSigmas=list(smoothing_sigmas_mm))
+    reg.SetShrinkFactorsPerLevel(shrinkFactors=[int(v) for v in cfg["shrink_factors"]])
+    reg.SetSmoothingSigmasPerLevel(smoothingSigmas=[float(v) for v in cfg["smoothing_sigmas_mm"]])
     reg.SmoothingSigmasAreSpecifiedInPhysicalUnitsOn()
 
     history: list[float] = []
@@ -47,11 +149,14 @@ def register_rigid(
     fixed: sitk.Image,
     moving: sitk.Image,
     fixed_mask: sitk.Image | None = None,
-    number_of_histogram_bins: int = 50,
-    learning_rate: float = 1.0,
-    number_of_iterations: int = 300,
+    params: dict[str, Any] | None = None,
 ) -> tuple[sitk.Transform, list[float], str]:
-    """Run 2D multi-resolution Rigid registration (Euler2DTransform) using Mattes MI."""
+    """Run 2D multi-resolution Rigid registration (Euler2DTransform) using Mattes MI.
+
+    ``params`` is the stage config ``resolve_baseline_parameters(...)["rigid"]`` (defaults when None).
+    """
+    cfg = params if params is not None else resolve_baseline_parameters()["rigid"]
+    _validate_stage("rigid", cfg)
     fixed_f = sitk.Cast(fixed, sitk.sitkFloat32)
     moving_f = sitk.Cast(moving, sitk.sitkFloat32)
 
@@ -59,15 +164,10 @@ def register_rigid(
         fixed_f,
         moving_f,
         sitk.Euler2DTransform(),
-        sitk.CenteredTransformInitializerFilter.GEOMETRY,
+        _INITIALIZERS[cfg["initializer"]],
     )
 
-    reg, history = _configure_base_registration(
-        fixed_mask=fixed_mask,
-        number_of_histogram_bins=number_of_histogram_bins,
-        learning_rate=learning_rate,
-        number_of_iterations=number_of_iterations,
-    )
+    reg, history = _configure_base_registration(cfg, fixed_mask=fixed_mask)
     reg.SetInitialTransform(initial_tx, inPlace=False)
 
     final_tx = reg.Execute(fixed_f, moving_f)
@@ -90,24 +190,20 @@ def register_affine(
     moving: sitk.Image,
     initial_rigid: sitk.Transform,
     fixed_mask: sitk.Image | None = None,
-    number_of_histogram_bins: int = 50,
-    learning_rate: float = 0.5,
-    number_of_iterations: int = 300,
+    params: dict[str, Any] | None = None,
 ) -> tuple[sitk.Transform, list[float], str]:
-    """Run 2D multi-resolution Affine registration initialized from a Rigid transform."""
+    """Run 2D multi-resolution Affine registration initialized from a Rigid transform.
+
+    ``params`` is the stage config ``resolve_baseline_parameters(...)["affine"]`` (defaults when None).
+    """
+    cfg = params if params is not None else resolve_baseline_parameters()["affine"]
+    _validate_stage("affine", cfg)
     fixed_f = sitk.Cast(fixed, sitk.sitkFloat32)
     moving_f = sitk.Cast(moving, sitk.sitkFloat32)
 
     initial_affine = rigid_to_affine_transform(initial_rigid)
 
-    reg, history = _configure_base_registration(
-        fixed_mask=fixed_mask,
-        number_of_histogram_bins=number_of_histogram_bins,
-        learning_rate=learning_rate,
-        number_of_iterations=number_of_iterations,
-        shrink_factors=(2, 1),
-        smoothing_sigmas_mm=(0.8, 0.0),
-    )
+    reg, history = _configure_base_registration(cfg, fixed_mask=fixed_mask)
     reg.SetInitialTransform(initial_affine, inPlace=False)
 
     final_tx = reg.Execute(fixed_f, moving_f)

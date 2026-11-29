@@ -20,8 +20,12 @@ def update_baseline_registration_contract(
     registration_library: str = "SimpleITK",
     rigid_final_metric: float | None = None,
     affine_final_metric: float | None = None,
+    parameters: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Update registration_library and baseline_registration in metadata_contract.json."""
+    """Update registration_library and baseline_registration in metadata_contract.json.
+
+    ``parameters`` is the full effective Rigid/Affine parameter set (see ``resolve_baseline_parameters``).
+    """
     contract_path = Path(contract_path).resolve()
     contract = load_contract(contract_path)
 
@@ -37,6 +41,8 @@ def update_baseline_registration_contract(
         baseline["rigid_final_metric"] = round(float(rigid_final_metric), 6)
     if affine_final_metric is not None:
         baseline["affine_final_metric"] = round(float(affine_final_metric), 6)
+    if parameters is not None:
+        baseline["parameters"] = parameters
 
     with contract_path.open("w", encoding="utf-8") as f:
         json.dump(contract, f, indent=2, ensure_ascii=False)
