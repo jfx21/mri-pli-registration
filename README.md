@@ -25,7 +25,7 @@ mri-pli-registration/
 │   ├── 04_baseline_reg.ipynb     # Task 4: POC baseline registration — Rigid + Affine, handoff audit
 │   ├── 05_deformable.ipynb       # Task 5: Deformable registration (B-Spline, SyN) & cross-modal metrics
 │   ├── 06_validate.ipynb         # Task 6: Landmark (TRE) & overlap (Dice, HD95, ASSD) validation
-│   ├── 07_sensitivity.ipynb      # Task 7: Subsampling & initialization sensitivity (upcoming)
+│   ├── 07_sensitivity.ipynb      # Task 7: Repeatability, resolution, start-pose & hyperparameter sensitivity
 │   └── 08_visualize.ipynb        # Task 8: Visual evaluation & failure cases (upcoming)
 ├── results/
 │   ├── figures/                  # Overview plots, QC checks, overlays, checkerboards, contours
@@ -36,7 +36,7 @@ mri-pli-registration/
 │   ├── preprocess/               # Task 2 helpers: MRI/PLI preprocessing, 2D physical frame, QC
 │   ├── subsample/                # Task 3 helpers: anti-aliased PLI downsampling & contract QC
 │   ├── registration/             # Tasks 4–5 helpers: Rigid, Affine, physical-space audit, B-Spline, SyN, MI/NMI/NCC metrics
-│   ├── validation/               # Tasks 6–7 helpers: landmarks, TRE, Dice, HD95, ASSD (sensitivity upcoming)
+│   ├── validation/               # Tasks 6–7 helpers: landmarks, TRE, Dice, HD95, ASSD, sensitivity experiments
 │   └── visualization/            # Task 8 helpers: overlays, checkerboards, contours (upcoming)
 ├── metadata_contract.json        # Shared pipeline configuration and artifact registry
 ├── POC.md                        # Proof of Concept specification and handoff checklist
@@ -75,7 +75,8 @@ Run notebooks sequentially from `notebooks/`:
 4. `04_baseline_reg.ipynb` — runs Rigid (`Euler2DTransform`) and Affine (`AffineTransform(2)`) registration using SimpleITK and Mattes Mutual Information, applies the physical transform to full-resolution PLI, saves transforms and POC overlay check, and updates `metadata_contract.json`. All registration hyperparameters are read from `baseline_registration.parameters` in the contract; section 6 runs the Task 4B physical-space audit and saves `results/metrics/sample1_physical_space_audit.csv` (the notebook stops if any check fails).
 5. `05_deformable.ipynb` — refines the Affine baseline with B-Spline (SimpleITK) and SyN (ANTsPy), scores Identity / Rigid / Affine / B-Spline / SyN with MI, NMI, NCC and Mattes MI (`results/metrics/sample1_deformable_metrics.csv`), checks topology (Jacobian) and full-resolution mapping, saves overlay and deformation-field figures and the transforms, and fills the `deformable_registration` block of `metadata_contract.json` (hyperparameters in `deformable_registration.parameters`).
 6. `06_validate.ipynb` — validates Identity / Rigid / Affine / B-Spline / SyN independently of the optimized metrics: TRE on MRI / PLI landmarks from `data/landmarks/` (two raters, `results/metrics/sample1_tre.csv`) and Dice / HD95 / ASSD of independently segmented corpus callosum masks (`results/metrics/sample1_overlap.csv`), writes `results/metrics/validation_summary.csv` and figures, selects the primary deformable method by TRE, and fills `validation_and_deformable` in `metadata_contract.json`.
-7. `07_sensitivity.ipynb` and `08_visualize.ipynb` — read their inputs and metadata from `metadata_contract.json`. See [`POC.md`](POC.md) for current task status and acceptance criteria.
+7. `07_sensitivity.ipynb` — reruns the full Rigid → Affine → B-Spline / SyN chain ~250 times (about 10 minutes) under start-pose jitter ensembles to measure the run-to-run noise band, the effect of the PLI subsampling level, the capture range for wrong start poses and one-at-a-time hyperparameter changes, scores every run with the Task 6 TRE / Dice / ASSD, saves `results/metrics/sample1_sensitivity_{runs,summary}.csv` and figures, and records findings plus a candidate configuration in the `sensitivity` block of `metadata_contract.json` (pipeline defaults unchanged).
+8. `08_visualize.ipynb` — reads its inputs and metadata from `metadata_contract.json`. See [`POC.md`](POC.md) for current task status and acceptance criteria.
 
 ## Git Workflow
 
