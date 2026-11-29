@@ -82,7 +82,7 @@ Task 4A is complete when all of the following conditions are met:
 
 * `main` — stable project state (merged via Pull Request after verification).
 * Feature branches: `feat/task<N>-<short-name>` (e.g., `feat/task2-preprocess`, `feat/task4-poc`, `feat/task5-deformable`).
-* **Large files policy:** `data/` (except `data/raw/DATA_SOURCE.md`) and `results/transforms/` are excluded via `.gitignore`. Raw files are downloaded independently using exact paths defined in `data/raw/DATA_SOURCE.md`.
+* **Large files policy:** `data/raw/`, `data/processed/`, `data/subsampled/` and `results/transforms/` are excluded via `.gitignore` (except `data/raw/DATA_SOURCE.md`). Raw files are downloaded independently using exact paths defined in `data/raw/DATA_SOURCE.md`; all other generated data are recreated by the notebooks. The small Task 6 landmark files in `data/landmarks/` are tracked on purpose: they are manual annotations that cannot be regenerated.
 
 ---
 
@@ -159,3 +159,20 @@ TRE per landmark is the mean of both raters for the committed transforms (`resul
 * **SyN** reaches the highest MI / Dice but a worse TRE and an irregular deformation: it fits texture rather than anatomy on this pair.
 * **Robustness:** single runs are not representative (start-jitter spread up to `~0.9 mm` for the default Affine); the start pose must be within `~5°` / `~1 mm` to be safe.
 * **Limitations:** one sample, one 2D section; 4 well-defined landmarks, primary rater = author of the registration code; intensity-derived segmentations; settings recommended in Tasks 7 / 9 were partly selected on the same landmarks they are scored on.
+
+---
+
+## 9. Potential Next Steps (Beyond the POC)
+
+Not required by the POC or `project4.md`; each item addresses a limitation recorded in sections 7–8.
+
+| Step | Why | Notes |
+| :--- | :--- | :--- |
+| Register further MRI slice / PLI section pairs and stack them | Enables the cross-section structure check from `project4.md` and tests whether section 09 is representative | Needs section-to-slice correspondence and handling of the different PLI crops; through-plane tilt may require a 3D or slice-to-volume approach |
+| Add more samples from the Oxford Digital Brain Bank | All results come from one sample (`sample1`) | Reuse the contract-driven notebooks per `subject_id` |
+| More landmarks and an independent expert rater | Only 4 well-defined landmarks; the primary rater also wrote the registration code | Would make TRE differences below `~0.3 mm` resolvable and remove the rater-bias limitation |
+| Validate the Task 7 / 9 settings on held-out landmarks, then decide on new defaults | 32 histogram bins, 20 mm B-Spline spacing and correlation-type metrics improve TRE, but were partly selected on the evaluation landmarks | Changing the defaults alters the Task 4A–8 results, so do it in a separate, re-validated step |
+| Retune the optimizer per similarity metric | Joint-histogram MI B-Spline diverged with step sizes tuned for Mattes MI (Task 9) | Per-metric learning rate / scales, then repeat the Task 9 comparison |
+| Multi-start or MI-ranked selection for Rigid / Affine | Default Affine TRE varies `0.81–1.74 mm` with negligible start changes; wrong starts beyond `~5°` / `~1 mm` can fail | Run several jittered starts and keep the best by the optimized metric, or use the stable 32-bin setting |
+| Single-threaded (or seeded) default registration | Multithreaded Affine noise (`~1e-8`) changes deformable results by `~0.01–0.1 mm` between clean runs | Bit-exact reproducibility at the cost of runtime |
+| Independent anatomical segmentations | Overlap metrics use intensity-derived masks, which partly reward MI-style intensity matching | Manual or atlas-based corpus callosum / ventricle masks |
