@@ -7,7 +7,7 @@ This document defines the minimal Proof of Concept (POC) scope, task division ac
 * **Main Objective:** Develop and evaluate a registration pipeline aligning structural/diffusion MRI brain images with higher-resolution Polarized Light Imaging (PLI) data from the Oxford Digital Brain Bank (at least 1 human *corpus callosum* sample).
 * **POC Goal (Task 4 Boundary):** Verify technical feasibility of cross-modal registration (Rigid + Affine) on one selected sample in a consistent physical coordinate system, confirming that the estimated transform can be applied back to the original full-resolution PLI image.
 * **Workflow & Stack:**
-  * Execution notebooks in `notebooks/01_*.ipynb`–`08_*.ipynb` calling reusable helper packages in `src/<module>/`.
+  * Execution notebooks in `notebooks/01_*.ipynb`–`09_*.ipynb` calling reusable helper packages in `src/<module>/`.
   * Environment managed via `uv` (`pyproject.toml` + `uv.lock`).
   * Working image format: 2D `.nii.gz` (preserving physical `spacing`, `origin`, and `direction` via SimpleITK).
   * Registration backend (to be finalized in Task 4A):
@@ -29,6 +29,7 @@ This document defines the minimal Proof of Concept (POC) scope, task division ac
 | **6** | Independent quantitative validation (anatomical landmarks, TRE, Dice, HD95, ASD) | Contributor 2 | `notebooks/06_validate.ipynb`, `src/validation/` | [x] Done |
 | **7** | Sensitivity analysis (subsampling resolution, initialization perturbations, hyperparameters) | Contributor 2 | `notebooks/07_sensitivity.ipynb`, `src/validation/` | [x] Done |
 | **8** | Visualization (side-by-side, overlays, checkerboards, contours) and failure case analysis | Contributor 2 | `notebooks/08_visualize.ipynb`, `src/visualization/` | [x] Done |
+| **9** | Requirements review against `project4.md`: similarity metric driving the registration, single-section limitation, results summary | Contributor 2 | `notebooks/09_similarity_metrics.ipynb`, `src/registration/`, `src/validation/` | [x] Done |
 
 ---
 
@@ -81,7 +82,7 @@ Task 4A is complete when all of the following conditions are met:
 
 * `main` — stable project state (merged via Pull Request after verification).
 * Feature branches: `feat/task<N>-<short-name>` (e.g., `feat/task2-preprocess`, `feat/task4-poc`, `feat/task5-deformable`).
-* **Large files policy:** `data/` (except `data/raw/DATA_SOURCE.md`) and `results/transforms/` are excluded via `.gitignore`. Raw files are downloaded independently using exact paths defined in `data/raw/DATA_SOURCE.md`.
+* **Large files policy:** `data/raw/`, `data/processed/`, `data/subsampled/` and `results/transforms/` are excluded via `.gitignore` (except `data/raw/DATA_SOURCE.md`). Raw files are downloaded independently using exact paths defined in `data/raw/DATA_SOURCE.md`; all other generated data are recreated by the notebooks. The small Task 6 landmark files in `data/landmarks/` are tracked on purpose: they are manual annotations that cannot be regenerated.
 
 ---
 
@@ -114,3 +115,64 @@ Task 4A is complete when all of the following conditions are met:
 | `2026-11-29` | Task 7 fixes in shared code | `register_syn` now accepts the one-element `CompositeTransform` returned by `register_affine` (ANTs could not read it from `.mat`); overlap metrics return NaN distances instead of raising when a failed registration maps a mask out of the compared region. Neither changes any Task 5 / 6 result. | Contributor 2 |
 | `2026-11-29` | Task 8 figures (`results/figures/08_*.png`, `notebooks/08_visualize.ipynb`) | All views use the full-resolution PLI mapped into MRI space on a `0.1 mm` grid: one figure per comparison type (overlay, checkerboard, MRI edges on PLI) with an MRI reference panel and one panel per method, zoomed corpus callosum / left-loop regions for Affine, B-Spline and SyN, and a native-PLI view (`0.004 mm/px`) with MRI iso-contours mapped point by point (no inverse transform needed). Only the Task 7 failure cases are re-registered (same deterministic settings and seeds; their TREs match `sample1_sensitivity_runs.csv`). The notebook embeds downscaled JPEG previews; full-resolution PNGs are in `results/figures/`. | Contributor 2 |
 | `2026-11-29` | Task 8 failure analysis | (1) Wrong starts that do not recover (`+2 mm` in y, `-4 mm` in x) converge to a false optimum: the PLI corpus callosum is laid onto the wrong bright MRI band, `~8 mm` off; at `-15°` the result is only partly aligned. (2) B-Spline never degrades a good Affine; it only fails (no image overlap) after the Affine has already failed. (3) SyN pushes PLI tissue into the ventricle region and has a patchy Jacobian where B-Spline stays smooth, consistent with its higher MI / Dice but worse TRE (Tasks 5–6). (4) Around the dark loops the MRI dark band lies `0.5–1 mm` outside the bright PLI rim after every method: a contrast difference between the modalities (FA band vs retardance rim), not a registration error, which also limits edge-landmark accuracy. (5) The edge landmark L03 is mapped onto the same corpus callosum edge `3–4 mm` further along it by all methods, confirming the ambiguity of edge landmarks. | Contributor 2 |
+| `2026-11-29` | Task 9: similarity metric driving the registration (`results/metrics/sample1_similarity_metrics_summary.csv`) | `project4.md` asks to evaluate cross-modal similarity measures; until Task 9 every registration optimized Mattes MI. The SimpleITK stages now accept Mattes MI (default), joint-histogram MI, Correlation and ANTS neighborhood correlation (`metric`, defaults unchanged). 10-seed jitter ensembles, median TRE on well-defined landmarks: Correlation gives the best and fully stable Affine (`0.55 mm` in 10/10 runs vs `1.26 mm` for Mattes MI) but a worse B-Spline (`1.10 mm`); ANTS neighborhood correlation gives Affine `0.75 mm` and the best B-Spline (`0.43 mm`, better than Mattes MI in 9/10 paired runs); joint-histogram MI improves the Affine (`0.90 mm`) but its B-Spline diverges (`>10 mm` in 10/10 runs: the optimizer step was tuned for Mattes MI, so this tests the setting rather than the metric). For SyN, CC is slightly better than mattes (`0.95` vs `1.02 mm`, 7/10) and meansquares is worse (`1.25 mm`). Interpretation: FA and retardance are both high in compact fiber bundles, so on this sample their intensity relation is close to monotonic / linear and correlation-type metrics work as well as or better than MI; MI stays the safer general cross-modal choice. Not applied to the defaults (would change Tasks 4A–8). | Contributor 2 |
+| `2026-11-29` | Limitation: one 2D section, no cross-slice structure check | `project4.md` lists checking identifiable structures across registered slices. The MRI slab has 10 slices and the 17 PLI sections have different crops and are not stacked (Task 1 decision), so the POC registers MRI slice `z = 5` to PLI section `09` only. Every result (TRE, Dice, sensitivity, failure analysis) therefore describes one section; consistency across sections and through-plane misalignment (section angle, which 2D registration cannot correct) are untested. Extending the pipeline to further section / slice pairs is the next step beyond the POC. | Contributor 2 |
+
+---
+
+## 8. Results Summary (Task 9 Requirements Review)
+
+### 8.1 `project4.md` requirements and where they are met
+
+| `project4.md` requirement | Where | Status |
+| :--- | :--- | :--- |
+| Dataset exploration: subjects with MRI + PLI, dimensions, spacing, coverage, initial alignment | Task 1 (`01_explore`); initial misalignment: Identity TRE `2.9 mm` (Task 6), Identity panels (Task 8) | Done |
+| Preprocessing into a common coordinate system | Task 2 (`02_preprocess`), centered 2D physical frame; Task 4B audit (109 checks) | Done |
+| PLI subsampling / aggregation to MRI-compatible resolution; keep full-resolution PLI | Task 3 (`100x` / `50x` / `25x`, anti-aliased); full-resolution PLI used in Tasks 4A, 5, 8 | Done |
+| Rigid and affine, then deformable registration if justified (ANTs / SimpleITK) | Task 4A (SimpleITK Rigid / Affine), Task 5 (SimpleITK B-Spline, ANTs SyN); justified by the remaining TRE after Affine | Done |
+| Evaluate cross-modal similarity measures, not only raw intensity matching | Task 5 (results scored with MI, NMI, NCC, Mattes MI); Task 9 (registration driven by Mattes MI, joint-histogram MI, Correlation, local correlation; SyN mattes / CC / meansquares) | Done |
+| Validation independent of the optimized measure: landmarks, TRE | Task 6 (7 landmarks, 2 raters, TRE per method) | Done (4 well-defined landmarks) |
+| Boundary / interface distance metrics | Task 6 (Dice, HD95, ASSD of corpus callosum segmentations) | Done (HD95 not informative here) |
+| Alignment of identifiable structures across registered slices | One section only (Section 7: single-section limitation) | Not possible in the POC |
+| Sensitivity to subsampling resolution, initialization, registration settings | Task 7 (jitter ensembles: resolution, start pose, hyperparameters, candidate configuration) | Done |
+| Side-by-side, overlay, checkerboard, contour visualization; successes, failures, uncertain regions | Task 8 (`08_visualize`, `results/figures/08_*.png`) | Done |
+| Reproducible pipeline | `uv.lock`, `metadata_contract.json`, notebooks `01`–`09`; clean re-runs regenerate `data/` byte-identically, single-threaded runs are deterministic | Done (Affine run-to-run noise documented) |
+| How subsampling affects alignment | Task 7 B: no consistent gain from `50x` / `25x`; MRI-matched `100x` recommended | Done |
+| Which structures align reliably and where resolution / contrast limit accuracy | Section 8.2 | Done |
+
+### 8.2 Which structures align reliably
+
+TRE per landmark is the mean of both raters for the committed transforms (`results/metrics/sample1_tre.csv`); MRI voxel size `0.4 mm`, inter-rater landmark distance `~0.3 mm`.
+
+| Structure | Evidence | Reliability |
+| :--- | :--- | :--- |
+| Corpus callosum body (bright band) | Dice `0.75` (Affine) – `0.80` (SyN); midline top edge L02 TRE `0.72` / `0.59` / `0.89 mm` (Affine / B-Spline / SyN) | Reliable to `~1 mm` (≈ 2 MRI voxels) |
+| Compact dark spot in the upper-left tissue (L09) | TRE `0.21` / `0.27` / `0.85 mm` | Most reliable point; SyN moves it most |
+| Tips of the dark loops (L05, L06) | TRE `0.64`–`1.42 mm`; the MRI dark band lies `0.5–1 mm` outside the bright PLI rim after every method (Task 8) | Moderate: limited by modality-specific contrast, not by the registration |
+| Loop tops and the gap end (edge landmarks L03, L07, L08) | TRE `0.73`–`3.11 mm`; mapped points slide along the same edge (Task 8) | Uncertain: position along an edge is not identifiable |
+| Lateral corpus callosum | Dim in FA (cut by the MRI segmentation threshold) while bright in PLI; caps Dice at `~0.8` | Uncertain: MRI contrast too low |
+| Midline above the corpus callosum | Bright FA artifacts along the MRI midline; SyN pushes PLI tissue into the ventricle region | Uncertain; prefer B-Spline over SyN here |
+
+### 8.3 Main conclusions and limitations
+
+* **Recommended pipeline for this sample:** Rigid → Affine → B-Spline on the MRI-matched `100x` PLI, applied to full-resolution PLI; TRE `~0.5–0.8 mm` on well-defined landmarks. Task 7 / 9 settings that improve it further (32 histogram bins, 20 mm B-Spline spacing, correlation-type metrics) are documented but not applied to the defaults.
+* **SyN** reaches the highest MI / Dice but a worse TRE and an irregular deformation: it fits texture rather than anatomy on this pair.
+* **Robustness:** single runs are not representative (start-jitter spread up to `~0.9 mm` for the default Affine); the start pose must be within `~5°` / `~1 mm` to be safe.
+* **Limitations:** one sample, one 2D section; 4 well-defined landmarks, primary rater = author of the registration code; intensity-derived segmentations; settings recommended in Tasks 7 / 9 were partly selected on the same landmarks they are scored on.
+
+---
+
+## 9. Potential Next Steps (Beyond the POC)
+
+Not required by the POC or `project4.md`; each item addresses a limitation recorded in sections 7–8.
+
+| Step | Why | Notes |
+| :--- | :--- | :--- |
+| Register further MRI slice / PLI section pairs and stack them | Enables the cross-section structure check from `project4.md` and tests whether section 09 is representative | Needs section-to-slice correspondence and handling of the different PLI crops; through-plane tilt may require a 3D or slice-to-volume approach |
+| Add more samples from the Oxford Digital Brain Bank | All results come from one sample (`sample1`) | Reuse the contract-driven notebooks per `subject_id` |
+| More landmarks and an independent expert rater | Only 4 well-defined landmarks; the primary rater also wrote the registration code | Would make TRE differences below `~0.3 mm` resolvable and remove the rater-bias limitation |
+| Validate the Task 7 / 9 settings on held-out landmarks, then decide on new defaults | 32 histogram bins, 20 mm B-Spline spacing and correlation-type metrics improve TRE, but were partly selected on the evaluation landmarks | Changing the defaults alters the Task 4A–8 results, so do it in a separate, re-validated step |
+| Retune the optimizer per similarity metric | Joint-histogram MI B-Spline diverged with step sizes tuned for Mattes MI (Task 9) | Per-metric learning rate / scales, then repeat the Task 9 comparison |
+| Multi-start or MI-ranked selection for Rigid / Affine | Default Affine TRE varies `0.81–1.74 mm` with negligible start changes; wrong starts beyond `~5°` / `~1 mm` can fail | Run several jittered starts and keep the best by the optimized metric, or use the stable 32-bin setting |
+| Single-threaded (or seeded) default registration | Multithreaded Affine noise (`~1e-8`) changes deformable results by `~0.01–0.1 mm` between clean runs | Bit-exact reproducibility at the cost of runtime |
+| Independent anatomical segmentations | Overlap metrics use intensity-derived masks, which partly reward MI-style intensity matching | Manual or atlas-based corpus callosum / ventricle masks |

@@ -24,7 +24,7 @@ import ants
 import numpy as np
 import SimpleITK as sitk
 
-from .baseline import _INTERPOLATORS, _SAMPLING_STRATEGIES, _merge_checked
+from .baseline import SIMILARITY_METRICS, _INTERPOLATORS, _SAMPLING_STRATEGIES, _merge_checked, set_similarity_metric
 
 # ---------------------------------------------------------------------------
 # Deformable registration parameters
@@ -78,8 +78,8 @@ def _validate_bspline(cfg: dict[str, Any]) -> None:
     n_levels = len(cfg["shrink_factors"])
     if not (len(cfg["smoothing_sigmas_mm"]) == len(cfg["mesh_scale_factors"]) == n_levels):
         raise ValueError("bspline: shrink_factors, smoothing_sigmas_mm and mesh_scale_factors must have the same length.")
-    if cfg["metric"] != "MattesMutualInformation":
-        raise ValueError("bspline: metric must be 'MattesMutualInformation'.")
+    if cfg["metric"] not in SIMILARITY_METRICS:
+        raise ValueError(f"bspline: metric must be one of {list(SIMILARITY_METRICS)}.")
     if cfg["optimizer"] != "GradientDescentLineSearch":
         raise ValueError("bspline: optimizer must be 'GradientDescentLineSearch'.")
     if cfg["optimizer_scales"] != "PhysicalShift":
@@ -153,7 +153,7 @@ def register_bspline(
     bspline_init = sitk.BSplineTransformInitializer(fixed_f, mesh, order=int(cfg["spline_order"]))
 
     reg = sitk.ImageRegistrationMethod()
-    reg.SetMetricAsMattesMutualInformation(numberOfHistogramBins=int(cfg["number_of_histogram_bins"]))
+    set_similarity_metric(reg, cfg)
     reg.SetMetricSamplingStrategy(_SAMPLING_STRATEGIES[cfg["sampling_strategy"]])
     if cfg["sampling_strategy"] != "NONE":
         reg.SetMetricSamplingPercentage(float(cfg["sampling_percentage"]), int(cfg["sampling_seed"]))

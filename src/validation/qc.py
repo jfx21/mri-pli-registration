@@ -243,3 +243,49 @@ def save_hyperparameter_figure(
     fig.savefig(output_path, dpi=150)
     plt.close(fig)
     return output_path
+
+
+def save_setting_runs_figure(
+    results: pd.DataFrame,
+    output_path: Path,
+    methods: tuple[str, ...] = ("affine", "bspline", "syn"),
+    title: str = "TRE per run for each setting (dots = jitter runs, bar = median; lower is better)",
+    clip_mm: float = 5.0,
+) -> Path:
+    """One panel per method; rows = settings (``label``), dots = individual runs, black bar = median.
+
+    Values above ``clip_mm`` are drawn at the panel edge with a ">" marker and counted in the row label.
+    """
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    labels = list(dict.fromkeys(results["label"]))
+    rng = np.random.default_rng(0)
+    fig, axes = plt.subplots(1, len(methods), figsize=(5.2 * len(methods), 0.55 * len(labels) + 1.8), sharey=True, squeeze=False)
+    for ax, m in zip(axes[0], methods):
+        st = METHOD_STYLE[m]
+        for i, lab in enumerate(labels):
+            v = results.loc[(results["label"] == lab) & (results["method"] == m), "tre_point_mean_mm"].to_numpy(dtype=float)
+            failed = int(np.isnan(v).sum())
+            v = v[np.isfinite(v)]
+            inside, outside = v[v <= clip_mm], v[v > clip_mm]
+            ax.scatter(inside, i + rng.uniform(-0.12, 0.12, inside.size), s=30, color=st["color"], marker=st["marker"],
+                       alpha=0.7, edgecolors="white", linewidths=0.5, zorder=3)
+            if outside.size:
+                ax.scatter(np.full(outside.size, clip_mm), i + rng.uniform(-0.12, 0.12, outside.size), s=40, marker=">",
+                           color="#1f1f1f", zorder=3)
+            if v.size:
+                med = float(np.median(v))
+                ax.plot([min(med, clip_mm)] * 2, [i - 0.3, i + 0.3], color="#1f1f1f", linewidth=2.2, zorder=4)
+                ax.text(clip_mm * 1.02, i, f"{med:.2f}" + (f"  ({outside.size}>{clip_mm:g})" if outside.size else "")
+                        + (f"  [{failed}F]" if failed else ""), va="center", fontsize=8, color="#1f1f1f")
+        ax.set_xlim(0, clip_mm)
+        ax.set_title(st["label"], fontsize=11)
+        ax.set_xlabel("Mean TRE, well-defined landmarks [mm]")
+        _style_axes(ax)
+    axes[0, 0].set_yticks(range(len(labels)), labels, fontsize=9)
+    axes[0, 0].invert_yaxis()
+    fig.suptitle(title, fontsize=11)
+    plt.tight_layout(rect=(0, 0, 0.97, 0.95))
+    fig.savefig(output_path, dpi=130)
+    plt.close(fig)
+    return output_path

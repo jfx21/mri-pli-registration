@@ -10,6 +10,7 @@ move the result by tenths of a millimeter of TRE. Every setting in B-D is theref
 * D - hyperparameters: Rigid / Affine (learning rate, histogram bins, Affine iterations), B-Spline control-point
   spacing, SyN update / total field smoothing
 * E - candidate configuration combining the best D settings, on the same 20 jitters as A3 (defaults stay unchanged)
+* F - similarity metric driving the registration (Task 9): SimpleITK stages and SyN, vs the Mattes MI default
 """
 
 from __future__ import annotations
@@ -160,6 +161,32 @@ def recommended_configs(n: int = 20) -> list[ExperimentConfig]:
                           deformable_overrides=RECOMMENDED_DEFORMABLE_OVERRIDES, threads=1)],
         n,
     )
+
+
+SIMPLEITK_METRIC_SETTINGS = {
+    "JointHistogramMutualInformation": "joint_histogram_mi",
+    "Correlation": "correlation",
+    "ANTSNeighborhoodCorrelation": "ants_neighborhood_cc",
+}
+SYN_METRIC_SETTINGS = {"CC": "syn_cc", "meansquares": "syn_meansquares"}
+
+
+def similarity_metric_configs() -> list[ExperimentConfig]:
+    """F: the similarity metric optimized during registration (single-threaded; combine with ``with_jitter``).
+
+    ``default`` is the Mattes MI pipeline; ``simpleitk_<metric>`` changes the metric of Rigid, Affine and B-Spline
+    together (SyN unchanged); ``syn_<metric>`` changes only the SyN metric (paired with the default linear stages).
+    """
+    configs = [ExperimentConfig("F_similarity_metric", label="default_mattes_mi", threads=1)]
+    for metric, tag in SIMPLEITK_METRIC_SETTINGS.items():
+        stage = {"metric": metric}
+        configs.append(ExperimentConfig("F_similarity_metric", label=f"simpleitk_{tag}", threads=1,
+                                        baseline_overrides={"rigid": stage, "affine": stage},
+                                        deformable_overrides={"bspline": stage}))
+    for metric, tag in SYN_METRIC_SETTINGS.items():
+        configs.append(ExperimentConfig("F_similarity_metric", label=tag, threads=1,
+                                        deformable_overrides={"syn": {"syn_metric": metric}}))
+    return configs
 
 
 def setting_summary(results: pd.DataFrame, noise_results: pd.DataFrame, n_reference: int | None = None) -> pd.DataFrame:

@@ -551,5 +551,86 @@
         "bspline_tre_point_mean_mm": 0.6639
       }
     }
+  },
+  "similarity_metrics": {
+    "runs_csv_path": "results/metrics/sample1_similarity_metrics_runs.csv",
+    "summary_csv_path": "results/metrics/sample1_similarity_metrics_summary.csv",
+    "figure_path": "results/figures/09_similarity_metrics.png",
+    "findings": {
+      "n_seeds": 10,
+      "median_tre_mm": {
+        "default_mattes_mi": {
+          "rigid": 1.3441,
+          "affine": 1.2648,
+          "bspline": 0.7279,
+          "syn": 1.0169
+        },
+        "simpleitk_joint_histogram_mi": {
+          "rigid": 1.3973,
+          "affine": 0.9031,
+          "bspline": 15.5618,
+          "syn": 0.9223
+        },
+        "simpleitk_correlation": {
+          "rigid": 1.1848,
+          "affine": 0.5545,
+          "bspline": 1.098,
+          "syn": 0.8397
+        },
+        "simpleitk_ants_neighborhood_cc": {
+          "rigid": 1.2414,
+          "affine": 0.7531,
+          "bspline": 0.4285,
+          "syn": 1.0064
+        },
+        "syn_cc": {
+          "rigid": 1.3441,
+          "affine": 1.2648,
+          "bspline": 0.7279,
+          "syn": 0.9498
+        },
+        "syn_meansquares": {
+          "rigid": 1.3441,
+          "affine": 1.2648,
+          "bspline": 0.7279,
+          "syn": 1.248
+        }
+      },
+      "paired_wins_vs_mattes_mi": {
+        "simpleitk_joint_histogram_mi": {
+          "rigid": 4,
+          "affine": 7,
+          "bspline": 0,
+          "syn": 6
+        },
+        "simpleitk_correlation": {
+          "rigid": 10,
+          "affine": 10,
+          "bspline": 0,
+          "syn": 10
+        },
+        "simpleitk_ants_neighborhood_cc": {
+          "rigid": 10,
+          "affine": 10,
+          "bspline": 9,
+          "syn": 4
+        },
+        "syn_cc": {
+          "rigid": 0,
+          "affine": 0,
+          "bspline": 0,
+          "syn": 7
+        },
+        "syn_meansquares": {
+          "rigid": 0,
+          "affine": 0,
+          "bspline": 0,
+          "syn": 1
+        }
+      },
+      "diverged_settings": [
+        "simpleitk_joint_histogram_mi/bspline"
+      ]
+    }
   }
 }

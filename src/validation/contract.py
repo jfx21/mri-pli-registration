@@ -76,3 +76,27 @@ def update_sensitivity_contract(
         json.dump(contract, f, indent=2, ensure_ascii=False)
 
     return contract
+
+
+def update_similarity_metric_contract(
+    contract_path: Path,
+    repo_root: Path,
+    runs_csv_path: Path,
+    summary_csv_path: Path,
+    figure_path: Path,
+    findings: dict[str, Any],
+) -> dict[str, Any]:
+    """Record the Task 9 similarity-metric comparison in the ``similarity_metrics`` block (defaults unchanged)."""
+    contract_path = Path(contract_path).resolve()
+    contract = load_contract(contract_path)
+
+    block = contract.setdefault("similarity_metrics", {})
+    block["runs_csv_path"] = to_relative_posix(runs_csv_path, repo_root)
+    block["summary_csv_path"] = to_relative_posix(summary_csv_path, repo_root)
+    block["figure_path"] = to_relative_posix(figure_path, repo_root)
+    block["findings"] = findings
+
+    with contract_path.open("w", encoding="utf-8") as f:
+        json.dump(contract, f, indent=2, ensure_ascii=False)
+
+    return contract
