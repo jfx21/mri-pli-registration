@@ -145,26 +145,37 @@ def _configure_base_registration(
     return reg, history
 
 
+def initial_rigid_transform(fixed: sitk.Image, moving: sitk.Image, params: dict[str, Any] | None = None) -> sitk.Euler2DTransform:
+    """The centered Euler2D start pose used by ``register_rigid`` (initializer from the stage config)."""
+    cfg = params if params is not None else resolve_baseline_parameters()["rigid"]
+    tx = sitk.CenteredTransformInitializer(
+        sitk.Cast(fixed, sitk.sitkFloat32),
+        sitk.Cast(moving, sitk.sitkFloat32),
+        sitk.Euler2DTransform(),
+        _INITIALIZERS[cfg["initializer"]],
+    )
+    return sitk.Euler2DTransform(tx)
+
+
 def register_rigid(
     fixed: sitk.Image,
     moving: sitk.Image,
     fixed_mask: sitk.Image | None = None,
     params: dict[str, Any] | None = None,
+    initial_transform: sitk.Euler2DTransform | None = None,
 ) -> tuple[sitk.Transform, list[float], str]:
     """Run 2D multi-resolution Rigid registration (Euler2DTransform) using Mattes MI.
 
     ``params`` is the stage config ``resolve_baseline_parameters(...)["rigid"]`` (defaults when None).
+    ``initial_transform`` replaces the centered initializer (used by Task 7 to start from a perturbed pose).
     """
     cfg = params if params is not None else resolve_baseline_parameters()["rigid"]
     _validate_stage("rigid", cfg)
     fixed_f = sitk.Cast(fixed, sitk.sitkFloat32)
     moving_f = sitk.Cast(moving, sitk.sitkFloat32)
 
-    initial_tx = sitk.CenteredTransformInitializer(
-        fixed_f,
-        moving_f,
-        sitk.Euler2DTransform(),
-        _INITIALIZERS[cfg["initializer"]],
+    initial_tx = (
+        initial_rigid_transform(fixed_f, moving_f, cfg) if initial_transform is None else sitk.Euler2DTransform(initial_transform)
     )
 
     reg, history = _configure_base_registration(cfg, fixed_mask=fixed_mask)

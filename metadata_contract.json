@@ -331,5 +331,133 @@
         "random_seed": 42
       }
     }
+  },
+  "sensitivity": {
+    "runs_csv_path": "results/metrics/sample1_sensitivity_runs.csv",
+    "summary_csv_path": "results/metrics/sample1_sensitivity_summary.csv",
+    "figure_paths": {
+      "noise_band": "results/figures/07_noise_band.png",
+      "perturbation": "results/figures/07_perturbation.png",
+      "hyperparameters": "results/figures/07_hyperparameters.png"
+    },
+    "n_registrations": 250,
+    "findings": {
+      "noise_band_default_tre_mm": {
+        "affine": {
+          "band_min": 0.8135,
+          "band_median": 1.2648,
+          "band_max": 1.7437
+        },
+        "bspline": {
+          "band_min": 0.6753,
+          "band_median": 0.7779,
+          "band_max": 1.0653
+        },
+        "rigid": {
+          "band_min": 1.2291,
+          "band_median": 1.3363,
+          "band_max": 1.5927
+        },
+        "syn": {
+          "band_min": 0.8305,
+          "band_median": 1.0169,
+          "band_max": 1.3575
+        }
+      },
+      "noise_band_candidate_tre_mm": {
+        "affine": {
+          "band_min": 0.7972,
+          "band_median": 0.8,
+          "band_max": 0.8069
+        },
+        "bspline": {
+          "band_min": 0.3993,
+          "band_median": 0.479,
+          "band_max": 0.7122
+        },
+        "rigid": {
+          "band_min": 1.3353,
+          "band_median": 1.3362,
+          "band_max": 1.3374
+        },
+        "syn": {
+          "band_min": 0.7854,
+          "band_median": 0.8829,
+          "band_max": 1.0363
+        }
+      },
+      "single_thread_deterministic": true,
+      "affine_iter_1000_delta_median_mm": 0.0,
+      "start_offsets_recovered_all_methods": [
+        "rot+5_tx+0_ty+0",
+        "rot-5_tx+0_ty+0",
+        "rot+10_tx+0_ty+0",
+        "rot+15_tx+0_ty+0",
+        "rot+0_tx+1_ty+0",
+        "rot+0_tx-1_ty+0",
+        "rot+0_tx+0_ty+1",
+        "rot+0_tx+0_ty-1",
+        "rot+0_tx+2_ty+0",
+        "rot+0_tx-2_ty+0",
+        "rot+0_tx+0_ty-2",
+        "rot+0_tx+4_ty+0",
+        "rot+0_tx+0_ty-4",
+        "rot+5_tx+1_ty+1",
+        "rot+10_tx+2_ty-2"
+      ],
+      "start_offsets_not_recovered": [
+        "rot-10_tx+0_ty+0",
+        "rot-15_tx+0_ty+0",
+        "rot+20_tx+0_ty+0",
+        "rot-20_tx+0_ty+0",
+        "rot+0_tx+0_ty+2",
+        "rot+0_tx-4_ty+0",
+        "rot+0_tx+0_ty+4",
+        "rot-10_tx-2_ty+2",
+        "rot+15_tx+3_ty+3"
+      ],
+      "resolution_tre_median_mm": {
+        "low_mri_matched": {
+          "rigid": 1.3296,
+          "affine": 1.2866,
+          "bspline": 0.7254,
+          "syn": 1.0149
+        },
+        "medium": {
+          "rigid": 1.3023,
+          "affine": 1.3289,
+          "bspline": 0.744,
+          "syn": 1.1911
+        },
+        "high": {
+          "rigid": 1.1723,
+          "affine": 1.1172,
+          "bspline": 0.8325,
+          "syn": 1.2214
+        }
+      },
+      "bspline_beats_syn_fraction": 0.8921,
+      "candidate_better_than_default_of_20": {
+        "rigid": 10,
+        "affine": 20,
+        "bspline": 20,
+        "syn": 17
+      }
+    },
+    "recommended_overrides": {
+      "baseline_registration.parameters": {
+        "rigid": {
+          "number_of_histogram_bins": 32
+        },
+        "affine": {
+          "number_of_histogram_bins": 32
+        }
+      },
+      "deformable_registration.parameters": {
+        "bspline": {
+          "control_point_spacing_mm": 20.0
+        }
+      }
+    }
   }
 }

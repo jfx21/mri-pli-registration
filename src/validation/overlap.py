@@ -100,17 +100,25 @@ def overlap_metrics(
     region: np.ndarray,
     edge_margin_mm: float = 0.5,
 ) -> dict[str, float]:
-    """Dice / HD95 / ASSD of two boolean masks restricted to ``region`` (same grid)."""
+    """Dice / HD95 / ASSD of two boolean masks restricted to ``region`` (same grid).
+
+    If either mask has no surface inside the region (e.g. a failed registration), HD95 / ASSD are NaN and Dice is
+    computed as usual (0 when the masks do not overlap).
+    """
     a, b = fixed_mask & region, moving_mask & region
     margin_px = max(1, int(round(edge_margin_mm / min(spacing_mm))))
     valid = ndi.binary_erosion(region, iterations=margin_px, border_value=0)
-    d_ab, d_ba = surface_distances(a, b, spacing_mm, valid)
-    both = np.concatenate([d_ab, d_ba])
     pixel_area = spacing_mm[0] * spacing_mm[1]
+    hd95, assd = float("nan"), float("nan")
+    if _surface(a).any() and _surface(b).any():  # a failed registration can map one mask out of the region
+        d_ab, d_ba = surface_distances(a, b, spacing_mm, valid)
+        if d_ab.size and d_ba.size:
+            hd95 = float(np.percentile(np.concatenate([d_ab, d_ba]), 95))
+            assd = float(0.5 * (d_ab.mean() + d_ba.mean()))
     return {
-        "dice": dice(a, b),
-        "hd95_mm": float(np.percentile(both, 95)),
-        "assd_mm": float(0.5 * (d_ab.mean() + d_ba.mean())),
+        "dice": dice(a, b) if (a.any() or b.any()) else float("nan"),
+        "hd95_mm": hd95,
+        "assd_mm": assd,
         "area_mri_mm2": float(a.sum() * pixel_area),
         "area_pli_mm2": float(b.sum() * pixel_area),
         "region_area_mm2": float(region.sum() * pixel_area),

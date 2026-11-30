@@ -203,6 +203,19 @@ def sitk_to_ants(img: sitk.Image) -> ants.ANTsImage:
     )
 
 
+def _unwrap_single_composite(transform: sitk.Transform) -> sitk.Transform:
+    """Return the inner transform of a one-element CompositeTransform (as returned by ``register_affine``).
+
+    ANTs cannot read a CompositeTransform from a ``.mat`` file, so the Affine must be passed as a plain transform.
+    """
+    tx = transform
+    while isinstance(tx, sitk.CompositeTransform) and tx.GetNumberOfTransforms() == 1:
+        tx = tx.GetNthTransform(0).Downcast()
+    if isinstance(tx, sitk.CompositeTransform):
+        raise ValueError("register_syn needs a single linear initial transform, got a multi-transform composite.")
+    return tx
+
+
 def register_syn(
     fixed: sitk.Image,
     moving: sitk.Image,
@@ -219,6 +232,7 @@ def register_syn(
     """
     cfg = params if params is not None else resolve_deformable_parameters()["syn"]
     _validate_syn(cfg)
+    initial_transform = _unwrap_single_composite(initial_transform)
 
     with tempfile.TemporaryDirectory(prefix="ants_syn_") as tmp:
         tmp_dir = Path(tmp)
