@@ -459,5 +459,97 @@
         }
       }
     }
+  },
+  "visualization": {
+    "display_spacing_mm": 0.1,
+    "figure_paths": {
+      "overlay": "results/figures/08_overlay.png",
+      "checkerboard": "results/figures/08_checkerboard.png",
+      "edges": "results/figures/08_edges.png",
+      "zoom_regions": "results/figures/08_zoom_regions.png",
+      "fullres_contours": "results/figures/08_fullres_contours.png",
+      "landmark_errors": "results/figures/08_landmark_errors.png",
+      "start_failures": "results/figures/08_start_failures.png",
+      "deformation_hotspots": "results/figures/08_deformation_hotspots.png",
+      "default_vs_candidate": "results/figures/08_default_vs_candidate.png"
+    },
+    "failure_cases": {
+      "reference (no start error)": {
+        "experiment": "A3_start_jitter",
+        "label": "default",
+        "jitter": 0,
+        "rigid_tre_point_mean_mm": 1.308,
+        "rigid_stop": "Step too small after 62 iterations. Current step (6.10352e-05) is less than mini",
+        "affine_tre_point_mean_mm": 1.4505,
+        "affine_stop": "Step too small after 89 iterations. Current step (6.10352e-05) is less than mini",
+        "bspline_tre_point_mean_mm": 0.6753,
+        "bspline_stop": "Convergence checker passed at iteration 18.",
+        "syn_tre_point_mean_mm": 1.019,
+        "syn_stop": "fixed iteration schedule"
+      },
+      "rotation -15 deg": {
+        "experiment": "C_perturbation",
+        "label": "rot-15_tx+0_ty+0",
+        "jitter": 0,
+        "rigid_tre_point_mean_mm": 3.1465,
+        "rigid_stop": "Maximum number of iterations (300) exceeded.",
+        "affine_tre_point_mean_mm": 2.7227,
+        "affine_stop": "Maximum number of iterations (300) exceeded.",
+        "bspline_tre_point_mean_mm": 2.4213,
+        "bspline_stop": "Convergence checker passed at iteration 16.",
+        "syn_tre_point_mean_mm": 2.2678,
+        "syn_stop": "fixed iteration schedule"
+      },
+      "shift +2 mm in y": {
+        "experiment": "C_perturbation",
+        "label": "rot+0_tx+0_ty+2",
+        "jitter": 1,
+        "rigid_tre_point_mean_mm": 8.5484,
+        "rigid_stop": "Step too small after 40 iterations. Current step (6.10352e-05) is less than mini",
+        "affine_tre_point_mean_mm": 8.2982,
+        "affine_stop": "Step too small after 84 iterations. Current step (6.10352e-05) is less than mini",
+        "bspline_tre_point_mean_mm": null,
+        "bspline_stop": "FAILED: ITK ERROR: MattesMutualInformationImageToImageMetricv4: All samples map outside ",
+        "syn_tre_point_mean_mm": 8.1191,
+        "syn_stop": "fixed iteration schedule"
+      },
+      "shift -4 mm in x": {
+        "experiment": "C_perturbation",
+        "label": "rot+0_tx-4_ty+0",
+        "jitter": 0,
+        "rigid_tre_point_mean_mm": 8.4749,
+        "rigid_stop": "Step too small after 185 iterations. Current step (6.10352e-05) is less than min",
+        "affine_tre_point_mean_mm": 8.8162,
+        "affine_stop": "Step too small after 177 iterations. Current step (6.10352e-05) is less than min",
+        "bspline_tre_point_mean_mm": 8.093,
+        "bspline_stop": "Convergence checker passed at iteration 21.",
+        "syn_tre_point_mean_mm": 8.6021,
+        "syn_stop": "fixed iteration schedule"
+      },
+      "default: Affine": {
+        "experiment": "A3_start_jitter",
+        "label": "default",
+        "jitter": 0,
+        "affine_tre_point_mean_mm": 1.4505
+      },
+      "default: Affine + B-Spline": {
+        "experiment": "A3_start_jitter",
+        "label": "default",
+        "jitter": 0,
+        "bspline_tre_point_mean_mm": 0.6753
+      },
+      "candidate: Affine": {
+        "experiment": "E_candidate",
+        "label": "bins32_spacing20",
+        "jitter": 0,
+        "affine_tre_point_mean_mm": 0.8004
+      },
+      "candidate: Affine + B-Spline": {
+        "experiment": "E_candidate",
+        "label": "bins32_spacing20",
+        "jitter": 0,
+        "bspline_tre_point_mean_mm": 0.6639
+      }
+    }
   }
 }

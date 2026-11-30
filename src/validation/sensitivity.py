@@ -193,8 +193,12 @@ def _short_stop(stop: str) -> str:
     return text[:80]
 
 
-def run_experiment(ctx: EvaluationContext, cfg: ExperimentConfig) -> pd.DataFrame:
-    """Run one configuration and return one row per method with all scores (NaN scores for failed stages)."""
+def register_chain(ctx: EvaluationContext, cfg: ExperimentConfig) -> dict[str, dict[str, Any]]:
+    """Run Rigid -> Affine -> (B-Spline, SyN) for one configuration.
+
+    Returns per method ``{"transform", "final_metric", "iterations", "stop", "runtime_s", "failed"}``
+    (``transform`` is None for failed or skipped stages).
+    """
     base = resolve_baseline_parameters(cfg.baseline_overrides)
     defo = resolve_deformable_parameters(cfg.deformable_overrides)
     unknown = set(cfg.deformable_methods) - {"bspline", "syn"}
@@ -243,7 +247,12 @@ def run_experiment(ctx: EvaluationContext, cfg: ExperimentConfig) -> pd.DataFram
             results["syn"] = stage(_syn) if affine is not None else skipped("affine failed")
             if not results["syn"]["failed"]:
                 results["syn"]["iterations"] = int(sum(defo["syn"]["reg_iterations"]))
+    return results
 
+
+def run_experiment(ctx: EvaluationContext, cfg: ExperimentConfig) -> pd.DataFrame:
+    """Run one configuration and return one row per method with all scores (NaN scores for failed stages)."""
+    results = register_chain(ctx, cfg)
     eval_tx = {m: r["transform"] for m, r in results.items() if r["transform"] is not None}
     overlap = (
         compare_overlap(ctx.mri_seg, ctx.mri_mask, ctx.pli_seg, ctx.pli_eval, eval_tx, ctx.overlap_grid).set_index("method")
