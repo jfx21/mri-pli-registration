@@ -197,10 +197,66 @@
     }
   },
   "validation_and_deformable": {
-    "deformable_transform_path": "",
-    "landmarks_mri_path": "",
-    "landmarks_pli_path": "",
-    "metrics_csv_path": "results/metrics/validation_summary.csv"
+    "deformable_transform_path": "results/transforms/sample1_bspline.tfm",
+    "landmarks_mri_path": "data/landmarks/sample1_landmarks_mri.csv",
+    "landmarks_pli_path": "data/landmarks/sample1_landmarks_pli.csv",
+    "metrics_csv_path": "results/metrics/validation_summary.csv",
+    "tre_table_path": "results/metrics/sample1_tre.csv",
+    "overlap_table_path": "results/metrics/sample1_overlap.csv",
+    "figure_paths": {
+      "landmarks": "results/figures/06_landmarks.png",
+      "tre": "results/figures/06_tre.png",
+      "overlap": "results/figures/06_overlap.png"
+    },
+    "primary_deformable_method": "bspline",
+    "selection_rule": "lowest mean TRE on well-defined landmarks (mean of both raters) among bspline/syn; margin 0.336 mm vs inter-rater 0.284 mm (resolvable)",
+    "summary": {
+      "identity": {
+        "tre_point_claude_mm": 2.881468,
+        "tre_point_contributor2_mm": 2.8961,
+        "tre_all_claude_mm": 2.642911,
+        "tre_point_mean_of_raters_mm": 2.888784,
+        "dice": 0.593485,
+        "hd95_mm": 6.38497,
+        "assd_mm": 1.846464
+      },
+      "rigid": {
+        "tre_point_claude_mm": 1.393545,
+        "tre_point_contributor2_mm": 1.332111,
+        "tre_all_claude_mm": 1.996261,
+        "tre_point_mean_of_raters_mm": 1.362828,
+        "dice": 0.729953,
+        "hd95_mm": 4.818296,
+        "assd_mm": 1.291532
+      },
+      "affine": {
+        "tre_point_claude_mm": 0.859721,
+        "tre_point_contributor2_mm": 0.805657,
+        "tre_all_claude_mm": 1.710089,
+        "tre_point_mean_of_raters_mm": 0.832689,
+        "dice": 0.746902,
+        "hd95_mm": 5.246999,
+        "assd_mm": 1.230952
+      },
+      "bspline": {
+        "tre_point_claude_mm": 0.853711,
+        "tre_point_contributor2_mm": 0.526044,
+        "tre_all_claude_mm": 1.57086,
+        "tre_point_mean_of_raters_mm": 0.689878,
+        "dice": 0.765691,
+        "hd95_mm": 4.069643,
+        "assd_mm": 1.127156
+      },
+      "syn": {
+        "tre_point_claude_mm": 1.096212,
+        "tre_point_contributor2_mm": 0.9548,
+        "tre_all_claude_mm": 1.624098,
+        "tre_point_mean_of_raters_mm": 1.025506,
+        "dice": 0.803607,
+        "hd95_mm": 4.192788,
+        "assd_mm": 1.006098
+      }
+    }
   },
   "deformable_registration": {
     "subsampling_level": "low_mri_matched",
