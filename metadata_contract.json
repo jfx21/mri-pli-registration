@@ -201,5 +201,79 @@
     "landmarks_mri_path": "",
     "landmarks_pli_path": "",
     "metrics_csv_path": "results/metrics/validation_summary.csv"
+  },
+  "deformable_registration": {
+    "subsampling_level": "low_mri_matched",
+    "initial_transform_path": "results/transforms/sample1_affine.tfm",
+    "bspline_transform_path": "results/transforms/sample1_bspline.tfm",
+    "syn_warp_path": "results/transforms/sample1_syn_warp.nii.gz",
+    "metrics_table_path": "results/metrics/sample1_deformable_metrics.csv",
+    "figure_paths": {
+      "overlay": "results/figures/05_deformable_overlay.png",
+      "deformation_fields": "results/figures/05_deformation_fields.png"
+    },
+    "deformation": {
+      "bspline": {
+        "jacobian_min": 0.656407,
+        "jacobian_max": 1.096061,
+        "jacobian_mean": 0.944403,
+        "folding_fraction": 0.0,
+        "residual_displacement_mean_mm": 0.850605,
+        "residual_displacement_max_mm": 1.796232
+      },
+      "syn": {
+        "jacobian_min": 0.368477,
+        "jacobian_max": 1.853823,
+        "jacobian_mean": 0.938414,
+        "folding_fraction": 0.0,
+        "residual_displacement_mean_mm": 0.814746,
+        "residual_displacement_max_mm": 2.71707
+      }
+    },
+    "parameters": {
+      "use_fixed_mask": true,
+      "bspline": {
+        "metric": "MattesMutualInformation",
+        "number_of_histogram_bins": 50,
+        "sampling_strategy": "NONE",
+        "sampling_percentage": 1.0,
+        "sampling_seed": 42,
+        "interpolator": "linear",
+        "optimizer": "GradientDescentLineSearch",
+        "optimizer_scales": "PhysicalShift",
+        "control_point_spacing_mm": 10.0,
+        "spline_order": 3,
+        "mesh_scale_factors": [
+          1,
+          2
+        ],
+        "shrink_factors": [
+          2,
+          1
+        ],
+        "smoothing_sigmas_mm": [
+          0.8,
+          0.0
+        ],
+        "learning_rate": 5.0,
+        "number_of_iterations": 100,
+        "convergence_minimum_value": 0.0001,
+        "convergence_window_size": 5
+      },
+      "syn": {
+        "type_of_transform": "SyNOnly",
+        "syn_metric": "mattes",
+        "syn_sampling": 32,
+        "grad_step": 0.2,
+        "flow_sigma": 3.0,
+        "total_sigma": 0.0,
+        "reg_iterations": [
+          40,
+          20,
+          10
+        ],
+        "random_seed": 42
+      }
+    }
   }
 }
